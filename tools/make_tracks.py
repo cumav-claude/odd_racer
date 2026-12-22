@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Writes tracks/*.tscn from the layouts below. Only needed to start over:
 the scenes are normal Godot scenes, so you can edit the Road path and landmarks by hand."""
-import math, os
+import json, math, os
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 D = "res://crew_decor/"
 HW = 11.0
@@ -9,41 +9,58 @@ HW = 11.0
 def col(h):
     return "Color(%s, 1)" % ", ".join("%.4f" % (int(h[i:i+2], 16) / 255) for i in (0, 2, 4))
 
+H1, H2, H3 = "crew_decor/landmarks/sneaker_house", "crew_decor/landmarks/sneaker_house_red", "crew_decor/landmarks/sneaker_house_mint"
+P, G, L, TS, SC, IT = ["crew_decor/plants/", "crew_decor/ground/", "crew_decor/landmarks/", "crew_decor/trackside/", "crew_items/scenery/", "crew_items/items/"]
+# av(from, to, scenes, gap, off, size, sides, face): from/to count in points of the layout
+def av(a, b, scenes, gap, off, size, sides=0, face=False): return dict(a=a, b=b, scenes=scenes, gap=gap, off=off, size=size, sides=sides, face=face)
+
+# Everything along the lap is given as a point number of "pts": 4.5 is halfway between points 4 and 5.
 TRACKS = {
  "sock_meadow": dict(
-  title="Sock Meadow", tagline="Smells like Sunday laundry", scale=1.2, music="music_meadow",
-  pts=[(0,0,0),(90,0,0),(170,-10,2),(225,-60,6),(215,-130,10),(150,-165,10),(95,-130,6),(40,-95,3),(-20,-130,2),(-60,-200,6),(-135,-215,10),(-190,-160,6),(-182,-95,2),(-190,-38,0),(-135,0,0),(-60,0,0)],
-  colors=dict(sky_top="ff9f45", sky_low="ffe07a", cloud="fff3c9", ground_a="7fd1a8", ground_b="6cc29a", road="5b4b8a", kerb_a="e8394a", kerb_b="fff6df"),
-  hills=9, meadow=2600, forest_n=150, small_n=110, grip=1.0,
-  forest="plants/beanie_tree plants/beanie_tree_red plants/lollipop_tree plants/lollipop_tree_blue plants/sock_tree plants/sock_tree plants/lollipop_tree_mint plants/fried_egg_flower",
-  small="ground/mushroom_gang ground/peeking_bush ground/sleepy_rock_moss ground/flower_patch ground/onion_patch ground/pebbles",
-  items=[.13,.40,.63,.86], pads=[(.205,0),(.47,-5),(.705,4)], ramps=[(.925,0)], tunnels=[.085], snails=[.55], puddles=[], lob=None,
-  marks=[("crying_hill",.33,-62,1.3),("sneaker_house",.16,34,1.4),("sneaker_house_mint",.6,38,1.3),("sneaker_house_red",.78,-38,1.3),("tear_pond",.45,34,1.5),("burping_volcano",.25,75,1.6),
-         ("sneaker_snail",.72,26,1.5)],
-  sky=[("beanie_balloon",.2,-45,24,1.4),("beanie_balloon_pink",.52,45,30,1.5),("beanie_balloon_red",.9,50,26,1.3),("floating_island",.68,70,42,1.5),("crying_cloud",.35,40,26,2)],
-  sun=(150,95,330,1.0)),
+  title="Sock Meadow", tagline="Smells like Sunday laundry", music="music_meadow",
+  pts=[(0,60,0),(80,60,0),(160,55,0),(235,20,2),(270,-55,5),(255,-135,10),(205,-205,18),(125,-240,25),(40,-238,26),(-40,-215,22),(-110,-175,20),(-165,-115,20),(-205,-40,18),(-265,15,14),(-335,-5,9),(-365,-75,5),(-335,-145,1),(-265,-165,0),(-190,-150,0),(-110,-125,0),(-30,-125,1),(35,-100,3),(40,-50,3),(-15,-22,2),(-85,-20,1),(-135,5,0),(-125,50,0),(-70,60,0)],
+  colors=dict(sky_top="ff9f45", sky_low="ffe07a", cloud="fff3c9", ground_a="7fd1a8", ground_b="6cc29a", road="5b4b8a", kerb_a="e8394a", kerb_b="fff6df", rock_a="8f6fc0", rock_b="7b5cae", cave_a="e8394a", cave_b="fff6df", water_a="4fa8f5", water_b="d8f1ff"),
+  hills=12, meadow=2600, forest_n=60, small_n=70, grip=1.0, cave_kind=0, flow=1.0,
+  forest="plants/beanie_tree plants/beanie_tree_red plants/lollipop_tree plants/lollipop_tree_blue plants/sock_tree",
+  small="ground/mushroom_gang ground/peeking_bush ground/sleepy_rock_moss ground/flower_patch ground/onion_patch",
+  caves=[(6.9,9.0)], bridges=[(9.45,12.0)], canyons=[(15.6,17.0)], lakes=[(-105,-225,82),(-195,-85,46)], views=(9.6,3.2),
+  items=[1.6,3.4,6.2,10.6,14.5,19.6,23.6], pads=[(4.4,0),(9.2,0),(16.4,-5),(24.4,4)], ramps=[(12.6,-5),(12.6,5),(20.5,0)], tunnels=[27.2], snails=[18.0], lob=None,
+  avenues=[av(3.0,5.7,[H1,H2,H3],16,9,1.15,0,True), av(3.1,5.6,[TS+"eye_lamp",SC+"giant_shoebox"],16,2.5,1.2,0,True),
+           av(12.9,15.3,[P+"lollipop_tree",P+"lollipop_tree_blue",P+"lollipop_tree_lemon",P+"lollipop_tree_mint"],11,1,2.6), av(13.0,15.4,[G+"mushroom_gang",G+"mushroom_gang_blue"],15,8,3.4),
+           av(17.2,18.6,[P+"fried_egg_flower",SC+"daisy"],12,1,2.4), av(19.3,21.5,[P+"sock_tree",P+"beanie_tree",P+"beanie_tree_red"],10,2,1.9),
+           av(22.0,25.6,[SC+"daisy",SC+"banana_palm",G+"peeking_bush_pink"],12,1,1.9), av(6.0,6.8,[P+"beanie_tree",P+"sock_tree"],10,1,2.0)],
+  marks=[("burping_volcano",4.4,-95,2.4,0),("tear_pond",23.2,34,1.6,0),("sneaker_snail",14.4,44,3.5,0),("beanie_balloon",3.6,24,1.6,17),("beanie_balloon_pink",11.6,-32,2.0,20),("beanie_balloon_red",22.6,-40,1.8,16),
+         ("floating_island",12.6,50,1.8,26),("floating_island",5.6,-55,1.6,38),("crying_cloud",10.4,32,2.4,30),("crying_cloud",16.4,0,2.0,26)],
+  big=[("crying_hill",-175,-290,2.2,60),("crying_hill",-278,-72,1.6,85)], ducks=[(-150,-205,9),(-120,-215,6),(-185,-75,7)], bunting=[3.4,3.9,4.4,4.9,5.4,24.0], sun=(150,95,330,1.0)),
  "meltdown_volcano": dict(
-  title="Meltdown Volcano", tagline="It is not angry. It is just burping", scale=1.2, music="music_volcano",
-  pts=[(0,0,0),(80,0,0),(150,20,4),(200,75,10),(185,145,18),(115,165,22),(60,120,18),(0,100,12),(-50,140,10),(-60,210,8),(-130,240,4),(-195,195,2),(-175,125,0),(-205,60,0),(-150,5,0),(-75,0,0)],
-  colors=dict(sky_top="4a2a7d", sky_low="ff7a6b", cloud="ff9f8a", ground_a="e79a5c", ground_b="d9864f", road="43345f", kerb_a="ffcf4d", kerb_b="3a2a55"),
-  hills=16, meadow=500, forest_n=130, small_n=110, grip=1.0,
-  forest="plants/boxing_cactus plants/boxing_cactus plants/boxing_cactus_purple plants/sock_tree_autumn plants/beanie_tree_gold plants/snail_shell_tree",
-  small="ground/sleepy_rock ground/sleepy_rock ground/pebbles ground/mushroom_gang ground/onion_patch ground/peeking_bush_pink",
-  items=[.12,.36,.60,.84], pads=[(.18,0),(.42,5),(.66,-4),(.93,0)], ramps=[(.40,-4),(.955,0)], tunnels=[.08], snails=[], puddles=[], lob=(.24,.56),
-  marks=[("burping_volcano",.42,85,2.1),("burping_volcano",.13,-80,1.6),("sneaker_house_red",.72,-36,1.4),("tear_pond",.76,38,1.4),("sneaker_snail",.88,28,1.8),("burping_volcano",.66,70,1.5)],
-  sky=[("beanie_balloon_red",.2,-45,28,1.4),("floating_island",.55,-70,40,1.6),("floating_island",.92,75,44,1.3),("crying_cloud",.7,30,24,2)],
-  sun=(-190,70,360,1.0)),
+  title="Meltdown Volcano", tagline="It is not angry. It is just burping", music="music_volcano",
+  pts=[(0,110,0),(80,110,0),(160,100,0),(222,55,2),(245,-25,5),(238,-110,9),(208,-190,14),(155,-255,20),(80,-292,26),(0,-300,31),(-80,-278,36),(-135,-220,38),(-145,-145,38),(-100,-78,34),(-25,-50,28),(55,-52,20),(115,-25,12),(112,30,6),(50,48,3),(-30,34,2),(-100,18,2),(-170,15,1),(-205,60,0),(-155,107,0),(-75,111,0)],
+  colors=dict(sky_top="4a2a7d", sky_low="ff7a6b", cloud="ff9f8a", ground_a="e79a5c", ground_b="d9864f", road="43345f", kerb_a="ffcf4d", kerb_b="3a2a55", rock_a="a4493f", rock_b="8a3a45", cave_a="ffb52e", cave_b="ff4a2b", water_a="ff6a2b", water_b="ffd54a"),
+  hills=20, meadow=300, forest_n=60, small_n=70, grip=1.0, cave_kind=1, flow=0.6,
+  forest="plants/boxing_cactus plants/boxing_cactus_purple plants/sock_tree_autumn plants/beanie_tree_gold plants/snail_shell_tree",
+  small="ground/sleepy_rock ground/pebbles ground/mushroom_gang ground/onion_patch ground/peeking_bush_pink",
+  caves=[(6.4,8.6)], bridges=[(9.3,12.9)], canyons=[(3.0,5.7),(17.9,19.3)], lakes=[(0,-165,88),(-200,-175,80)], views=(9.9,3.4),
+  items=[1.5,3.2,5.9,9.8,14.4,18.6,22.0], pads=[(1.7,0),(8.9,0),(12.2,5),(19.6,-4)], ramps=[(13.5,-5),(13.5,5),(21.0,0)], tunnels=[24.35], snails=[], lob=(9.0,16.0),
+  avenues=[av(1.2,2.9,[P+"boxing_cactus",P+"boxing_cactus_purple"],12,1,2.6), av(14.0,16.2,[P+"boxing_cactus_purple",P+"sock_tree_autumn"],13,1,2.4),
+           av(16.3,17.8,[P+"beanie_tree_gold",P+"snail_shell_tree"],11,1,2.2), av(19.4,21.4,[H2,TS+"tube_man",TS+"loud_speaker"],15,10.5,1.4,0,True), av(21.6,23.2,[P+"boxing_cactus",G+"sleepy_rock"],12,1,3.0),
+           av(5.8,6.3,[G+"sleepy_rock",P+"snail_shell_tree"],9,1,2.4)],
+  marks=[("burping_volcano",1.5,95,2.2,0),("burping_volcano",16.6,-68,2.0,0),("sneaker_snail",1.0,46,3.2,0),("beanie_balloon_red",13.2,-34,1.8,18),("floating_island",8.8,-60,2.0,36),("floating_island",12.4,55,1.7,52),
+         ("floating_island",18.2,45,1.6,36),("crying_cloud",10.6,26,2.4,54)],
+  big=[("burping_volcano",0,-165,4.6,-60),("burping_volcano",-190,-75,3.9,158)], ducks=[(-185,-130,9)], bunting=[19.8,20.6,21.2], sun=(-190,70,360,1.0)),
  "brain_freeze": dict(
-  title="Brain Freeze Peak", tagline="Hold on to your beanie", scale=1.15, music="music_ice",
-  pts=[(0,0,0),(100,0,0),(190,-5,0),(250,45,4),(235,120,10),(165,140,14),(100,95,14),(40,110,10),(20,180,8),(80,235,12),(60,300,16),(-20,310,18),(-95,270,14),(-90,195,8),(-150,150,6),(-215,95,3),(-190,20,0),(-100,0,0)],
-  colors=dict(sky_top="4f8fe0", sky_low="ffd3e6", cloud="ffffff", ground_a="eaf4ff", ground_b="d3e6fb", road="6f86c9", kerb_a="ff6fa3", kerb_b="ffffff"),
-  hills=20, meadow=250, forest_n=170, small_n=80, grip=0.62,
-  forest="plants/cloud_pine plants/cloud_pine plants/cloud_pine plants/lollipop_tree_blue plants/lollipop_tree_mint plants/beanie_tree",
+  title="Brain Freeze Peak", tagline="Hold on to your beanie", music="music_ice",
+  pts=[(0,100,0),(90,100,0),(175,85,0),(235,30,4),(230,-45,9),(170,-92,14),(90,-98,17),(10,-110,21),(-70,-132,26),(-130,-185,32),(-120,-260,38),(-50,-300,42),(30,-285,43),(92,-235,39),(115,-165,34),(112,-90,32),(92,-22,25),(38,15,17),(-35,15,11),(-100,-18,8),(-165,-48,6),(-228,-25,3),(-238,40,0),(-180,92,0),(-95,100,0)],
+  colors=dict(sky_top="4f8fe0", sky_low="ffd3e6", cloud="ffffff", ground_a="eaf4ff", ground_b="d3e6fb", road="6f86c9", kerb_a="ff6fa3", kerb_b="ffffff", rock_a="86a4e6", rock_b="6f8ad6", cave_a="59b9ff", cave_b="a98bff", water_a="8fdcff", water_b="ffffff"),
+  hills=24, meadow=150, forest_n=90, small_n=50, grip=0.62, cave_kind=2, flow=0.12,
+  forest="plants/cloud_pine plants/cloud_pine plants/lollipop_tree_blue plants/lollipop_tree_mint plants/beanie_tree",
   small="ground/sleepy_rock ground/mushroom_gang_blue ground/pebbles ground/peeking_bush_pink",
-  items=[.11,.33,.58,.82], pads=[(.17,0),(.38,-5),(.62,5),(.90,0)], ramps=[(.50,0),(.94,3)], tunnels=[.05], snails=[.71,.735], puddles=[], lob=(.40,.66),
-  marks=[("burping_volcano_ice",.30,80,2.6),("crying_hill",.57,68,1.4),("sneaker_house_mint",.2,-36,1.4),("sneaker_house",.86,38,1.4),("tear_pond",.45,-40,1.6),("burping_volcano_ice",.8,-80,1.8)],
-  sky=[("beanie_balloon",.15,45,26,1.4),("beanie_balloon_pink",.65,-50,30,1.5),("floating_island",.35,-75,40,1.6),("crying_cloud",.52,40,30,2.2),("crying_cloud",.75,40,26,2)],
-  sun=(230,80,-330,1.0)),
+  caves=[(6.5,8.5)], bridges=[(13.9,16.3)], canyons=[(9.6,11.4)], lakes=[(125,-38,52),(-150,30,40)], views=(14.6,8.9),
+  items=[1.5,3.4,5.7,9.3,12.2,16.8,20.4], pads=[(3.6,0),(8.8,0),(13.4,-5),(18.8,5)], ramps=[(12.8,-5),(12.8,5),(21.6,0)], tunnels=[24.3], snails=[19.2,19.6], lob=(9.2,12.6),
+  avenues=[av(1.3,2.9,[P+"lollipop_tree_mint",P+"lollipop_tree_blue"],11,1,2.5), av(3.0,6.2,[P+"cloud_pine"],8,1,2.2), av(3.2,6.0,[P+"cloud_pine",P+"beanie_tree"],11,11,2.8), av(8.7,9.5,[P+"cloud_pine"],8,1,2.0),
+           av(17.0,18.9,[SC+"sleepy_beanie_hill",G+"mushroom_gang_blue"],20,7,1.7), av(17.2,20.9,[P+"cloud_pine",P+"lollipop_tree_mint"],10,1,1.9), av(21.0,23.4,[H3,H1],17,9.5,1.2,0,True)],
+  marks=[("burping_volcano_ice",3.6,80,2.4,0),("sneaker_snail",1.0,46,3.2,0),("beanie_balloon",12.4,34,2.0,16),("beanie_balloon_pink",15.0,30,1.8,34),("floating_island",9.0,55,2.0,38),
+         ("floating_island",13.4,48,1.7,34),("crying_cloud",15.6,-34,2.6,40),("crying_cloud",6.0,30,2.2,34)],
+  big=[("burping_volcano_ice",-45,-215,3.4,-60),("crying_hill",200,-185,1.9,-80)], ducks=[(150,-20,8),(-150,32,8)], bunting=[21.3,22.0,22.8], sun=(230,80,-330,1.0)),
 }
 
 def catmull(p):
@@ -77,17 +94,21 @@ def even(pts, step=2.0):
     return res, L
 
 for name, t in TRACKS.items():
-    S = t["scale"]
-    segs = catmull([(x*S, y, z*S) for x, z, y in t["pts"]])
-    line, L = even(bez(segs)); n = len(line)
+    segs = catmull([(x, y*1.45, z) for x, z, y in t["pts"]])
+    dense = bez(segs); line, L = even(dense); n = len(line)
+    cum = [0]
+    for i in range(len(dense)): cum.append(cum[-1]+math.dist(dense[i], dense[(i+1) % len(dense)]))
+    def T(p): i = int(p*60) % len(dense); return cum[i]/L     # point number -> fraction of the lap
     # --- checks
     def tang(i):
         a, b = line[i-3], line[(i+3) % n]; d = math.dist(a, b); return ((b[0]-a[0])/d, (b[1]-a[1])/d, (b[2]-a[2])/d)
     ang = [math.atan2(tang(i)[0], tang(i)[2]) for i in range(n)]
     curv = [abs((ang[(i+4) % n]-ang[i-4]+math.pi) % (2*math.pi)-math.pi)/(8*L/n) for i in range(n)]
     gap = min(math.hypot(line[i][0]-line[j][0], line[i][2]-line[j][2]) for i in range(0, n, 4) for j in range(0, n, 4) if min(abs(i-j), n-abs(i-j))*L/n > 130)
-    print("%s length %.0f  min radius %.0f  closest gap %.0f" % (name, L, 1/max(curv), gap))
-    print("  radius by t:", " ".join("%.2f:%d" % (k/40, min(999, 1/max(1e-3, max(curv[int(k/40*n):int((k+1)/40*n)])))) for k in range(40)))
+    slope = max(abs(line[(i+3) % n][1]-line[i-3][1])/(6*L/n) for i in range(n))
+    print("%s length %.0f  min radius %.0f  closest gap %.0f  steepest %.2f" % (name, L, 1/max(curv), gap, slope))
+    print("  radius by point:", " ".join("%d:%d" % (k, min(999, 1/max(1e-3, max(curv[int(T(k)*n):int(T(k+.98)*n)] or [0])))) for k in range(len(segs))))
+    0 and print("  radius by t:", " ".join("%.2f:%d" % (k/40, min(999, 1/max(1e-3, max(curv[int(k/40*n):int((k+1)/40*n)])))) for k in range(40)))
     ext, body = [], []
     ids = {}
     def res(path, typ="PackedScene"):
@@ -103,8 +124,13 @@ for name, t in TRACKS.items():
         'title = "%s"' % t["title"], 'tagline = "%s"' % t["tagline"], 'music = "%s"' % t["music"], "half_width = %g" % HW, "grip = %g" % t["grip"]]
     root += ["%s = %s" % (k, col(v)) for k, v in t["colors"].items()]
     root += ["hill_height = %g" % t["hills"], "meadow_count = %d" % t["meadow"], "forest = "+arr(t["forest"]), "forest_count = %d" % t["forest_n"],
-        "small_decor = "+arr(t["small"]), "small_count = %d" % t["small_n"], "item_rows = "+f1(t["items"]), "boost_pads = "+v2(t["pads"]), "ramps = "+v2(t["ramps"]),
-        "tunnels = "+f1(t["tunnels"]), "snail_crossings = "+f1(t["snails"]), "lob_zone = Vector2(%g, %g)" % (t["lob"] or (0, 0))]
+        "small_decor = "+arr(t["small"]), "small_count = %d" % t["small_n"], "item_rows = "+f1([T(x) for x in t["items"]]), "boost_pads = "+v2([(T(a), b) for a, b in t["pads"]]), "ramps = "+v2([(T(a), b) for a, b in t["ramps"]]),
+        "tunnels = "+f1([T(x) for x in t["tunnels"]]), "snail_crossings = "+f1([T(x) for x in t["snails"]]), "lob_zone = Vector2(%g, %g)" % tuple(T(x) for x in (t["lob"] or (0, 0)))]
+    rng = lambda l: v2([(T(a), T(b)) for a, b in l])
+    root += ["caves = "+rng(t["caves"]), "cave_kind = %d" % t["cave_kind"], "bridges = "+rng(t["bridges"]), "canyons = "+rng(t["canyons"]), "water_flow = %g" % t["flow"],
+        "lakes = PackedVector3Array(%s)" % ", ".join("%g, %g, %g" % (x, r, z) for x, z, r in t["lakes"]), "views = Vector2(%g, %g)" % tuple(T(x) for x in t["views"]),
+        "buntings = "+f1([T(x) for x in t["bunting"]]),
+        "avenues = Array[Dictionary]([%s])" % ", ".join("{%s}" % ", ".join('"%s": %s' % (k, json.dumps(v)) for k, v in dict({"from": T(q["a"]), "to": T(q["b"])}, **{k: v for k, v in q.items() if k not in "ab"}).items()) for q in t["avenues"])]
     data = []
     for p, tg in segs:
         h = [x/3 for x in tg]
@@ -116,8 +142,8 @@ for name, t in TRACKS.items():
         c, s = math.cos(yaw)*sc, math.sin(yaw)*sc
         body.append('[node name="%s%d" parent="Landmarks" instance=%s]\ntransform = Transform3D(%.4f, 0, %.4f, 0, %.4f, 0, %.4f, 0, %.4f, %.2f, %.2f, %.2f)\n' % (nm.title().replace("_", ""), i, res(D+"landmarks/"+nm+".tscn"), c, s, sc, -s, c, x, y, z))
     k = 0
-    for m in [(a, b, c, 0, d) for a, b, c, d in t["marks"]]+list(t["sky"]):
-        nm, tt, off, up, sc = m; k += 1
+    for m in t["marks"]:
+        nm, tt, off, sc, up = m; tt = T(tt); k += 1
         i = int(tt*n) % n; tx, _, tz = tang(i); l = math.hypot(tx, tz)
         x = line[i][0]-tz/l*off; z = line[i][2]+tx/l*off
         near = min(math.hypot(x-q[0], z-q[2]) for q in line)
@@ -126,5 +152,11 @@ for name, t in TRACKS.items():
         place(k, nm, x, up, z, math.atan2(line[i][0]-x, line[i][2]-z), sc)
     cx = sum(p[0] for p in line)/n; cz = sum(p[2] for p in line)/n; sx, sy, sz, ss = t["sun"]
     place(99, "sleepy_sun", cx+sx*1.6, sy, cz+sz*1.6, math.atan2(-sx, -sz), ss*1.3)
+    for q, (nm, x, z, sc, yaw) in enumerate(t["big"]):
+        near = min(math.hypot(x-p[0], z-p[2]) for p in line)
+        if near < {"crying_hill": 18}.get(nm, 9.6)*sc+HW+5: print("  !! %s: %.0f from road" % (nm, near))
+        place(50+q, nm, x, 0, z, math.radians(yaw), sc)
+    for q, (x, z, sc) in enumerate(t["ducks"]):
+        body.append('[node name="Duck%d" parent="Landmarks" instance=%s]\ntransform = Transform3D(%g, 0, 0, 0, %g, 0, 0, 0, %g, %g, -0.6, %g)\n' % (q, res("res://crew_items/items/angry_duck.tscn"), sc, sc, sc, x, z))
     with open(os.path.join(ROOT, "tracks", name+".tscn"), "w") as f:
         f.write("[gd_scene load_steps=%d format=3]\n\n%s\n\n%s\n%s\n\n%s" % (len(ext)+2, "\n".join(ext), curve, "\n".join(root), "\n".join(body)))

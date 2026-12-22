@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://game/track.gd" id="r1"]
 [ext_resource type="PackedScene" path="res://crew_decor/plants/boxing_cactus.tscn" id="r2"]
@@ -12,22 +12,21 @@
 [ext_resource type="PackedScene" path="res://crew_decor/ground/onion_patch.tscn" id="r10"]
 [ext_resource type="PackedScene" path="res://crew_decor/ground/peeking_bush_pink.tscn" id="r11"]
 [ext_resource type="PackedScene" path="res://crew_decor/landmarks/burping_volcano.tscn" id="r12"]
-[ext_resource type="PackedScene" path="res://crew_decor/landmarks/sneaker_house_red.tscn" id="r13"]
-[ext_resource type="PackedScene" path="res://crew_decor/landmarks/tear_pond.tscn" id="r14"]
-[ext_resource type="PackedScene" path="res://crew_decor/landmarks/sneaker_snail.tscn" id="r15"]
-[ext_resource type="PackedScene" path="res://crew_decor/landmarks/beanie_balloon_red.tscn" id="r16"]
-[ext_resource type="PackedScene" path="res://crew_decor/landmarks/floating_island.tscn" id="r17"]
-[ext_resource type="PackedScene" path="res://crew_decor/landmarks/crying_cloud.tscn" id="r18"]
-[ext_resource type="PackedScene" path="res://crew_decor/landmarks/sleepy_sun.tscn" id="r19"]
+[ext_resource type="PackedScene" path="res://crew_decor/landmarks/sneaker_snail.tscn" id="r13"]
+[ext_resource type="PackedScene" path="res://crew_decor/landmarks/beanie_balloon_red.tscn" id="r14"]
+[ext_resource type="PackedScene" path="res://crew_decor/landmarks/floating_island.tscn" id="r15"]
+[ext_resource type="PackedScene" path="res://crew_decor/landmarks/crying_cloud.tscn" id="r16"]
+[ext_resource type="PackedScene" path="res://crew_decor/landmarks/sleepy_sun.tscn" id="r17"]
+[ext_resource type="PackedScene" path="res://crew_items/items/angry_duck.tscn" id="r18"]
 
 [sub_resource type="Curve3D" id="road"]
 closed = true
 bake_interval = 1.0
 _data = {
-"points": PackedVector3Array(-31.000, -0.000, -0.000, 31.000, 0.000, 0.000, 0.000, 0.000, 0.000, -30.000, -0.667, -4.000, 30.000, 0.667, 4.000, 96.000, 0.000, 0.000, -24.000, -1.667, -15.000, 24.000, 1.667, 15.000, 180.000, 4.000, 24.000, -7.000, -2.333, -25.000, 7.000, 2.333, 25.000, 240.000, 10.000, 90.000, 17.000, -2.000, -18.000, -17.000, 2.000, 18.000, 222.000, 18.000, 174.000, 25.000, -0.000, 5.000, -25.000, 0.000, -5.000, 138.000, 22.000, 198.000, 23.000, 1.667, 13.000, -23.000, -1.667, -13.000, 72.000, 18.000, 144.000, 22.000, 1.333, -4.000, -22.000, -1.333, 4.000, 0.000, 12.000, 120.000, 12.000, 0.667, -22.000, -12.000, -0.667, 22.000, -60.000, 10.000, 168.000, 16.000, 1.000, -20.000, -16.000, -1.000, 20.000, -72.000, 8.000, 252.000, 27.000, 1.000, 3.000, -27.000, -1.000, -3.000, -156.000, 4.000, 288.000, 9.000, 0.667, 23.000, -9.000, -0.667, -23.000, -234.000, 2.000, 234.000, 2.000, 0.333, 27.000, -2.000, -0.333, -27.000, -210.000, 0.000, 150.000, -5.000, -0.000, 24.000, 5.000, 0.000, -24.000, -246.000, 0.000, 72.000, -26.000, -0.000, 12.000, 26.000, 0.000, -12.000, -180.000, 0.000, 6.000, -30.000, -0.000, 1.000, 30.000, 0.000, -1.000, -90.000, 0.000, 0.000),
-"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+"points": PackedVector3Array(-25.833, -0.000, 0.167, 25.833, 0.000, -0.167, 0.000, 0.000, 110.000, -26.667, -0.000, 1.667, 26.667, 0.000, -1.667, 80.000, 0.000, 110.000, -23.667, -0.483, 9.167, 23.667, 0.483, -9.167, 160.000, 0.000, 100.000, -14.167, -1.208, 20.833, 14.167, 1.208, -20.833, 222.000, 2.900, 55.000, -2.667, -1.692, 27.500, 2.667, 1.692, -27.500, 245.000, 7.250, -25.000, 6.167, -2.175, 27.500, -6.167, 2.175, -27.500, 238.000, 13.050, -110.000, 13.833, -2.658, 24.167, -13.833, 2.658, -24.167, 208.000, 20.300, -190.000, 21.333, -2.900, 17.000, -21.333, 2.900, -17.000, 155.000, 29.000, -255.000, 25.833, -2.658, 7.500, -25.833, 2.658, -7.500, 80.000, 37.700, -292.000, 26.667, -2.417, -2.333, -26.667, 2.417, 2.333, 0.000, 44.950, -300.000, 22.500, -1.692, -13.333, -22.500, 1.692, 13.333, -80.000, 52.200, -278.000, 10.833, -0.483, -22.167, -10.833, 0.483, 22.167, -135.000, 55.100, -220.000, -5.833, 0.967, -23.667, 5.833, -0.967, 23.667, -145.000, 55.100, -145.000, -20.000, 2.417, -15.833, 20.000, -2.417, 15.833, -100.000, 49.300, -78.000, -25.833, 3.383, -4.333, 25.833, -3.383, 4.333, -25.000, 40.600, -50.000, -23.333, 3.867, -4.167, 23.333, -3.867, 4.167, 55.000, 29.000, -52.000, -9.500, 3.383, -13.667, 9.500, -3.383, 13.667, 115.000, 17.400, -25.000, 10.833, 2.175, -12.167, -10.833, -2.175, 12.167, 112.000, 8.700, 30.000, 23.667, 0.967, -0.667, -23.667, -0.967, 0.667, 50.000, 4.350, 48.000, 25.000, 0.242, 5.000, -25.000, -0.242, -5.000, -30.000, 2.900, 34.000, 23.333, 0.242, 3.167, -23.333, -0.242, -3.167, -100.000, 2.900, 18.000, 17.500, 0.483, -7.000, -17.500, -0.483, 7.000, -170.000, 1.450, 15.000, -2.500, 0.242, -15.333, 2.500, -0.242, 15.333, -205.000, 0.000, 60.000, -21.667, -0.000, -8.500, 21.667, 0.000, 8.500, -155.000, 0.000, 107.000, -25.833, -0.000, -0.500, 25.833, 0.000, 0.500, -75.000, 0.000, 111.000),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 }
-point_count = 16
+point_count = 25
 
 [node name="MeltdownVolcano" type="Node3D"]
 script = ExtResource("r1")
@@ -44,18 +43,33 @@ ground_b = Color(0.8510, 0.5255, 0.3098, 1)
 road = Color(0.2627, 0.2039, 0.3725, 1)
 kerb_a = Color(1.0000, 0.8118, 0.3020, 1)
 kerb_b = Color(0.2275, 0.1647, 0.3333, 1)
-hill_height = 16
-meadow_count = 500
-forest = Array[PackedScene]([ExtResource("r2"), ExtResource("r2"), ExtResource("r3"), ExtResource("r4"), ExtResource("r5"), ExtResource("r6")])
-forest_count = 130
-small_decor = Array[PackedScene]([ExtResource("r7"), ExtResource("r7"), ExtResource("r8"), ExtResource("r9"), ExtResource("r10"), ExtResource("r11")])
-small_count = 110
-item_rows = PackedFloat32Array(0.12, 0.36, 0.6, 0.84)
-boost_pads = PackedVector2Array(0.18, 0, 0.42, 5, 0.66, -4, 0.93, 0)
-ramps = PackedVector2Array(0.4, -4, 0.955, 0)
-tunnels = PackedFloat32Array(0.08)
+rock_a = Color(0.6431, 0.2863, 0.2471, 1)
+rock_b = Color(0.5412, 0.2275, 0.2706, 1)
+cave_a = Color(1.0000, 0.7098, 0.1804, 1)
+cave_b = Color(1.0000, 0.2902, 0.1686, 1)
+water_a = Color(1.0000, 0.4157, 0.1686, 1)
+water_b = Color(1.0000, 0.8353, 0.2902, 1)
+hill_height = 20
+meadow_count = 300
+forest = Array[PackedScene]([ExtResource("r2"), ExtResource("r3"), ExtResource("r4"), ExtResource("r5"), ExtResource("r6")])
+forest_count = 60
+small_decor = Array[PackedScene]([ExtResource("r7"), ExtResource("r8"), ExtResource("r9"), ExtResource("r10"), ExtResource("r11")])
+small_count = 70
+item_rows = PackedFloat32Array(0.0626188, 0.131464, 0.251284, 0.420115, 0.611659, 0.761298, 0.883118)
+boost_pads = PackedVector2Array(0.0710483, 0, 0.380924, 0, 0.518095, 5, 0.80093, -4)
+ramps = PackedVector2Array(0.573342, -5, 0.573342, 5, 0.852007, 0)
+tunnels = PackedFloat32Array(0.974897)
 snail_crossings = PackedFloat32Array()
-lob_zone = Vector2(0.24, 0.56)
+lob_zone = Vector2(0.385095, 0.671722)
+caves = PackedVector2Array(0.273259, 0.368358)
+cave_kind = 1
+bridges = PackedVector2Array(0.398071, 0.548525)
+canyons = PackedVector2Array(0.123366, 0.242438, 0.732537, 0.789858)
+water_flow = 0.6
+lakes = PackedVector3Array(0, 88, -165, -200, 80, -175)
+views = Vector2(0.424339, 0.140072)
+buntings = PackedFloat32Array(0.808184, 0.838655, 0.858289)
+avenues = Array[Dictionary]([{"from": 0.04976609910520702, "to": 0.11944248972756923, "scenes": ["crew_decor/plants/boxing_cactus", "crew_decor/plants/boxing_cactus_purple"], "gap": 12, "off": 1, "size": 2.6, "sides": 0, "face": false}, {"from": 0.59461194608327, "to": 0.6773877540387125, "scenes": ["crew_decor/plants/boxing_cactus_purple", "crew_decor/plants/sock_tree_autumn"], "gap": 13, "off": 1, "size": 2.4, "sides": 0, "face": false}, {"from": 0.6804949319168029, "to": 0.7287473347075798, "scenes": ["crew_decor/plants/beanie_tree_gold", "crew_decor/plants/snail_shell_tree"], "gap": 11, "off": 1, "size": 2.2, "sides": 0, "face": false}, {"from": 0.7935865068670126, "to": 0.8650986915345713, "scenes": ["crew_decor/landmarks/sneaker_house_red", "crew_decor/trackside/tube_man", "crew_decor/trackside/loud_speaker"], "gap": 15, "off": 10.5, "size": 1.4, "sides": 0, "face": true}, {"from": 0.8718338228413711, "to": 0.9271896902391388, "scenes": ["crew_decor/plants/boxing_cactus", "crew_decor/ground/sleepy_rock"], "gap": 12, "off": 1, "size": 3.0, "sides": 0, "face": false}, {"from": 0.24687936376020286, "to": 0.26882564029859257, "scenes": ["crew_decor/ground/sleepy_rock", "crew_decor/plants/snail_shell_tree"], "gap": 9, "off": 1, "size": 2.4, "sides": 0, "face": false}])
 
 [node name="Road" type="Path3D" parent="."]
 curve = SubResource("road")
@@ -63,34 +77,37 @@ curve = SubResource("road")
 [node name="Landmarks" type="Node3D" parent="."]
 
 [node name="BurpingVolcano1" parent="Landmarks" instance=ExtResource("r12")]
-transform = Transform3D(2.0629, 0, -0.3929, 0, 2.1000, 0, 0.3929, 0, 2.0629, 34.44, 0.00, 36.96)
+transform = Transform3D(-2.1929, 0, -0.1764, 0, 2.2000, 0, 0.1764, 0, -2.1929, 127.52, 0.00, 202.61)
 
 [node name="BurpingVolcano2" parent="Landmarks" instance=ExtResource("r12")]
-transform = Transform3D(1.3636, 0, -0.8370, 0, 1.6000, 0, 0.8370, 0, 1.3636, 221.64, 0.00, -44.31)
+transform = Transform3D(-0.2956, 0, -1.9780, 0, 2.0000, 0, 1.9780, 0, -0.2956, 187.79, 0.00, 18.96)
 
-[node name="SneakerHouseRed3" parent="Landmarks" instance=ExtResource("r13")]
-transform = Transform3D(0.6187, 0, 1.2558, 0, 1.4000, 0, -1.2558, 0, 0.6187, -252.94, 0.00, 169.65)
+[node name="SneakerSnail3" parent="Landmarks" instance=ExtResource("r13")]
+transform = Transform3D(-3.1953, 0, -0.1737, 0, 3.2000, 0, 0.1737, 0, -3.1953, 82.46, 0.00, 155.93)
 
-[node name="TearPond4" parent="Landmarks" instance=ExtResource("r14")]
-transform = Transform3D(0.6776, 0, -1.2251, 0, 1.4000, 0, 1.2251, 0, 0.6776, -183.34, 0.00, 112.42)
+[node name="BeanieBalloonRed4" parent="Landmarks" instance=ExtResource("r14")]
+transform = Transform3D(1.5622, 0, -0.8941, 0, 1.8000, 0, 0.8941, 0, 1.5622, -71.40, 18.00, -99.66)
 
-[node name="SneakerSnail5" parent="Landmarks" instance=ExtResource("r15")]
-transform = Transform3D(-1.7220, 0, -0.5242, 0, 1.8000, 0, 0.5242, 0, -1.7220, -163.46, 0.00, 29.62)
+[node name="FloatingIsland5" parent="Landmarks" instance=ExtResource("r15")]
+transform = Transform3D(-2.0000, 0, -0.0087, 0, 2.0000, 0, 0.0087, 0, -2.0000, 17.71, 36.00, -240.79)
 
-[node name="BurpingVolcano6" parent="Landmarks" instance=ExtResource("r12")]
-transform = Transform3D(1.1507, 0, -0.9622, 0, 1.5000, 0, 0.9622, 0, 1.1507, -167.61, 0.00, 206.67)
+[node name="FloatingIsland6" parent="Landmarks" instance=ExtResource("r15")]
+transform = Transform3D(-0.8547, 0, 1.4695, 0, 1.7000, 0, -1.4695, 0, -0.8547, -180.77, 52.00, -89.51)
 
-[node name="BeanieBalloonRed7" parent="Landmarks" instance=ExtResource("r16")]
-transform = Transform3D(0.1608, 0, -1.3907, 0, 1.4000, 0, 1.3907, 0, 0.1608, 286.68, 28.00, 95.24)
+[node name="FloatingIsland7" parent="Landmarks" instance=ExtResource("r15")]
+transform = Transform3D(1.5913, 0, -0.1670, 0, 1.6000, 0, 0.1670, 0, 1.5913, 40.14, 36.00, 2.57)
 
-[node name="FloatingIsland8" parent="Landmarks" instance=ExtResource("r17")]
-transform = Transform3D(-1.0277, 0, -1.2263, 0, 1.6000, 0, 1.2263, 0, -1.0277, -19.65, 40.00, 298.52)
+[node name="CryingCloud8" parent="Landmarks" instance=ExtResource("r16")]
+transform = Transform3D(1.5708, 0, 1.8145, 0, 2.4000, 0, -1.8145, 0, 1.5708, -136.50, 54.00, -263.86)
 
-[node name="FloatingIsland9" parent="Landmarks" instance=ExtResource("r17")]
-transform = Transform3D(-1.2988, 0, 0.0551, 0, 1.3000, 0, -0.0551, 0, -1.2988, -119.16, 44.00, 74.48)
+[node name="SleepySun99" parent="Landmarks" instance=ExtResource("r17")]
+transform = Transform3D(-1.1497, 0, 0.6068, 0, 1.3000, 0, -0.6068, 0, -1.1497, -279.43, 70.00, 521.53)
 
-[node name="CryingCloud10" parent="Landmarks" instance=ExtResource("r18")]
-transform = Transform3D(-0.6659, 0, -1.8859, 0, 2.0000, 0, 1.8859, 0, -0.6659, -204.16, 24.00, 220.91)
+[node name="BurpingVolcano50" parent="Landmarks" instance=ExtResource("r12")]
+transform = Transform3D(2.3000, 0, -3.9837, 0, 4.6000, 0, 3.9837, 0, 2.3000, 0.00, 0.00, -165.00)
 
-[node name="SleepySun99" parent="Landmarks" instance=ExtResource("r19")]
-transform = Transform3D(-1.1497, 0, 0.6068, 0, 1.3000, 0, -0.6068, 0, -1.1497, -324.78, 70.00, 695.78)
+[node name="BurpingVolcano51" parent="Landmarks" instance=ExtResource("r12")]
+transform = Transform3D(-3.6160, 0, 1.4610, 0, 3.9000, 0, -1.4610, 0, -3.6160, -190.00, 0.00, -75.00)
+
+[node name="Duck0" parent="Landmarks" instance=ExtResource("r18")]
+transform = Transform3D(9, 0, 0, 0, 9, 0, 0, 0, 9, -185, -0.6, -130)

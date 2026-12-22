@@ -13,6 +13,7 @@ var _time: Label
 var _coins: Label
 var _item: TextureRect
 var _slot: Control
+var _hint: Label
 var _meter: TextureProgressBar
 var _meter_text: Label
 var _portrait: TextureRect
@@ -127,6 +128,10 @@ func _build_hud() -> void:
 	frame.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_slot.add_child(frame)
 	_item = _fit(TextureRect.new(), "res://crew_items/icons/item_box.png")
+	_hint = UI.label("", 25, UI.YELLOW)
+	_hint.position = Vector2(-134, 124)
+	_hint.size = Vector2(400, 34)
+	_slot.add_child(_hint)
 	_item.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 24)
 	_slot.add_child(_item)
 	# special meter with the driver's face
@@ -166,7 +171,7 @@ func _build_hud() -> void:
 		h.add_child(UI.label("", 19))
 		_list.add_child(h)
 		_rows.append(h)
-	_shouts = _pin(VBoxContainer.new(), 0.5, 0, Vector2(-400, 158), Vector2(800, 170))
+	_shouts = _pin(VBoxContainer.new(), 0.5, 0, Vector2(-400, 176), Vector2(800, 170))
 	_shouts.add_theme_constant_override("separation", -8)
 	_wrong = _fit(TextureRect.new(), "res://crew_items/hud/wrong_way.png")
 	_pin(_wrong, 0.5, 0.5, Vector2(-270, -110), Vector2(540, 150))
@@ -214,6 +219,8 @@ func _process(dt: float) -> void:
 			_pop(_slot, 1.3)
 			_roll = 0.0
 		_item.visible = p.item != ""
+	_hint.text = "" if p.item == "" or p.rolling > 0.0 else ("TAP ITEM" if touch.visible else "PRESS E")
+	_hint.modulate.a = 0.6 + 0.4 * sin(Time.get_ticks_msec() * 0.01)
 	_meter.value = 0.0625 + 0.875 * p.meter
 	var ready_now := p.meter >= 1.0
 	var beat := absf(sin(Time.get_ticks_msec() * 0.008))
@@ -240,6 +247,10 @@ func _process(dt: float) -> void:
 			_rows[i].get_child(k).modulate = UI.YELLOW if r.is_player else Color.WHITE
 	_map.queue_redraw()
 	_lines.queue_redraw()
+
+## You drove through a box with your hands full.
+func nudge() -> void:
+	_pop(_slot, 1.25)
 
 func _pop(c: Control, size: float) -> void:
 	c.scale = Vector2.ONE * size

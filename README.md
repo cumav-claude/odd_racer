@@ -33,7 +33,8 @@ Modes: Sock Cup (three races for points), Quick race, Time trial. Three levels o
   plants, pads and ramps in the Inspector. The road, landscape and walls are rebuilt when the race starts.
 - `crew_karts/`, `crew_decor/`, `crew_items/`: the artwork, unchanged.
 - `tools/`: Python scripts that made the tracks, sounds, songs and rival paint jobs. `make_tracks.py` overwrites `tracks/`.
-- `tests/`: `simulate.gd` drives a whole race without a window, `play_cup.gd` plays a cup with simulated keys.
+- `tests/`: `simulate.gd` drives a whole race without a window, `play_cup.gd` plays a cup with simulated keys,
+  `pickups.gd` checks that you get items behind the pack, `check_export.sh` checks that an export kept every track setting.
 
 New track: copy a scene in `tracks/`, edit it, and add it to `TRACKS` in `game/game.gd`.
 Balance: speeds at the top of `racer.gd`, item odds at the top of `race.gd`.

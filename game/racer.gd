@@ -163,6 +163,8 @@ func top_speed() -> float:
 		return t * 1.36
 	if absf(lat) > track.half_width + 0.5 and not air:
 		t *= 0.55
+	# downhill is quick, uphill is work
+	t *= 1.0 - clampf(track.slope_at(s), -0.3, 0.3) * 0.45
 	return t
 
 func helpless() -> bool:
@@ -294,6 +296,8 @@ func _walls() -> void:
 	if absf(lat) <= edge:
 		return
 	var out := track.right_at(s) * signf(lat)
+	out.y = 0.0
+	out = out.normalized()
 	position -= out * (absf(lat) - edge)
 	lat = signf(lat) * edge
 	var push := vel.dot(out)
@@ -475,7 +479,8 @@ func _show(dt: float, st: float, f: float, turn: float) -> void:
 	var slope := (a - b) / 4.0 * signf(track.forward_at(s).dot(fw) + 0.001)
 	if air:
 		slope = clampf(vy / 45.0, -0.35, 0.35)
-	_up = _up.lerp((Vector3.UP - fw * slope).normalized(), 1.0 - exp(-12.0 * dt)).normalized()
+	var across := 0.0 if air else clampf((track.surface(s, lat + 1.5) - track.surface(s, lat - 1.5)) / 3.0, -0.3, 0.3)
+	_up = _up.lerp((Vector3.UP - fw * slope - track.right_at(s) * across).normalized(), 1.0 - exp(-12.0 * dt)).normalized()
 	var x := _up.cross(fw).normalized()
 	basis = Basis(x, _up, x.cross(_up).normalized())
 	_hop = maxf(0.0, _hop - dt)

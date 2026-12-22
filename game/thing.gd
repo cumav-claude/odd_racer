@@ -22,6 +22,7 @@ var gone := 0.0 ## a pick-up that is waiting to come back
 var body: Node3D
 var _spin := randf() * TAU
 var _done: Array[Racer] = []
+var _served := {} ## racer -> when this box works for them again
 
 static func create(r: Race, what: String, at_s: float, at_lat: float, by: Racer = null, aim: Racer = null) -> Thing:
 	var t := Thing.new()
@@ -40,7 +41,7 @@ static func create(r: Race, what: String, at_s: float, at_lat: float, by: Racer 
 	return t
 
 func good() -> bool:
-	return gone <= 0.0 and kind in ["item_box", "daisy_coin"]
+	return kind == "item_box" or (kind == "daisy_coin" and gone <= 0.0)
 
 func nasty() -> bool:
 	return kind in ["banana_peel", "puddle", "snail", "lob"]
@@ -117,18 +118,24 @@ func tick(dt: float) -> void:
 		if gone <= 0.0:
 			visible = true
 			body.rest()
-		return
+		# a box that a rival just opened still has something in it for you
+		if kind != "item_box":
+			return
 	s = fposmod(s + fly * dt, race.track.length)
 	match kind:
 		"item_box":
 			up = 0.5 + sin(age * 3.0 + _spin) * 0.2
 			for r in race.racers:
-				if _near(r, 3.1):
-					_take("Open", 3.5)
+				if age > _served.get(r, 0.0) and _near(r, 3.7):
+					_served[r] = age + 2.0
+					if gone <= 0.0:
+						_take("Open", 1.1)
 					Sfx.at("pop", position)
 					race.burst("banana_boost", position + Vector3.UP * 2)
 					if r.item == "" and r.rolling <= 0.0:
 						r.rolling = 1.1
+					elif r.is_player and r.item != "":
+						race.hud.nudge()
 					r.add_meter(0.07)
 					break
 		"daisy_coin":
@@ -229,12 +236,14 @@ func _chase(cruise: float, closing: float) -> void:
 		lat = move_toward(lat, 0.0, 0.1)
 
 func _near(r: Racer, dist: float) -> bool:
-	return absf(r.position.y - position.y) < 4.0 and Vector2(r.position.x - position.x, r.position.z - position.z).length_squared() < dist * dist
+	return absf(r.position.y - position.y) < (7.0 if kind == "item_box" else 4.0) and Vector2(r.position.x - position.x, r.position.z - position.z).length_squared() < dist * dist
 
 func _take(clip: String, seconds: float) -> void:
 	gone = seconds
 	await body.play(clip)
-	if gone > 0.0:
+	if kind == "item_box":
+		body.rest() # boxes never leave the road
+	elif gone > 0.0:
 		visible = false
 
 func _trap(dist: float, what: String, once := true) -> void:

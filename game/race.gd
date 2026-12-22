@@ -59,11 +59,10 @@ func _ready() -> void:
 		racers.append(r)
 		r.place = i + 1
 	_order = racers.duplicate()
-	if Game.mode != Game.Mode.TIME:
-		for t in track.item_rows:
-			for lat: float in [-7.5, -2.5, 2.5, 7.5]:
-				Thing.create(self, "item_box", t * track.length, lat)
-	else:
+	for t in track.item_rows:
+		for lat: float in [-8.4, -4.2, 0.0, 4.2, 8.4]:
+			Thing.create(self, "item_box", t * track.length, lat)
+	if Game.mode == Game.Mode.TIME:
 		player.item = "rocket_sneaker"
 	_scatter_coins()
 	for t in track.snail_crossings:
@@ -292,6 +291,8 @@ func crowd(r: Racer, reach: float) -> int:
 	return n
 
 func pick_item(r: Racer) -> String:
+	if Game.mode == Game.Mode.TIME:
+		return "rocket_sneaker" # nobody to throw things at
 	var total := 0
 	for i: String in ITEMS:
 		total += ODDS[i][r.place - 1]
@@ -458,11 +459,11 @@ func _camera(dt: float) -> void:
 		var from: Vector3
 		var to: Vector3
 		if shot == 0:
-			var mid := track.length * 0.33
+			var mid := track.length * track.views.x
 			from = track.point(mid - 30 + u * 14, -9) + Vector3.UP * (17 - u * 3)
 			to = track.point(mid + 34) + Vector3.UP * 2
 		elif shot == 1:
-			var mid2 := track.length * 0.62
+			var mid2 := track.length * track.views.y
 			from = track.point(mid2 + u * 16, 13) + Vector3.UP * 9
 			to = track.point(mid2 + 44) + Vector3.UP * 3
 		else:

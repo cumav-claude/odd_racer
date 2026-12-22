@@ -37,10 +37,34 @@ extends Node3D
 @export var snail_crossings: PackedFloat32Array = []
 ## The volcano spits onto the road between these two places. Zero = never.
 @export var lob_zone := Vector2.ZERO
+@export_group("Set pieces")
+## All of these run from x to y along the lap.
+@export var caves: PackedVector2Array = []
+@export_enum("Sock", "Lava", "Ice") var cave_kind := 0
+@export var cave_a := Color("e8394a")
+@export var cave_b := Color("fff6df")
+@export var bridges: PackedVector2Array = []
+@export var canyons: PackedVector2Array = []
+@export var rock_a := Color("8f6fc0")
+@export var rock_b := Color("7b5cae")
+## x, z = middle, y = radius.
+@export var lakes: PackedVector3Array = []
+@export var water_a := Color("4fa8f5")
+@export var water_b := Color("d8f1ff")
+@export var water_flow := 1.0
+## Rows of props on both sides of the road. Each one: from, to (along the lap), scenes, gap (metres),
+## off (metres outside the kerb), size, sides (-1 left, 0 both, 1 right), face (turn towards the road).
+@export var avenues: Array[Dictionary] = []
+## Washing lines over the road.
+@export var buntings: PackedFloat32Array = []
+## Where the opening shots look.
+@export var views := Vector2(0.33, 0.62)
 
 const STEP := 2.0
 const SHOULDER := 7.0 ## metres of rough ground between kerb and wall
-const CELL := 5.0
+const CELL := 4.0
+const WATER := -3.0
+const TUBE := 12.7
 const RAMP_LEN := 13.5
 const RAMP_W := 4.9
 const RAMP_LOW := 0.15
@@ -54,6 +78,9 @@ var tan3: PackedVector3Array = []
 var rgt: PackedVector3Array = []
 var curv: PackedFloat32Array = [] ## signed, + = the road bends left
 var wall: PackedFloat32Array = []
+var in_cave: PackedByteArray = []
+var on_bridge: PackedByteArray = []
+var in_canyon: PackedByteArray = []
 var bales: Array[Dictionary] = []
 var map_points: PackedVector2Array = []
 var pads: Array[Node3D] = []
@@ -61,6 +88,7 @@ var ramp_nodes: Array[Node3D] = []
 var lights: CrewProp
 
 var _grid_h: PackedFloat32Array = []
+var _near_any: PackedFloat32Array = []
 var _gw := 0
 var _gd := 0
 var _origin := Vector2.ZERO
@@ -71,10 +99,12 @@ func _ready() -> void:
 	_make_sky()
 	_make_terrain()
 	_make_road()
+	_make_set_pieces()
 	_make_props()
+	_make_avenues()
 	for n: Node3D in $Landmarks.get_children():
 		if not n.name.begins_with("SleepySun"):
-			n.position.y += height_at(n.position.x, n.position.z)
+			n.position.y += maxf(height_at(n.position.x, n.position.z), WATER if _in_lake(n.position) else -99.0)
 	_make_scenery()
 
 # --- the line -----------------------------------------------------------------------------
@@ -96,12 +126,48 @@ func _sample() -> void:
 		var b := tan3[(i + 3) % count]
 		curv.append(angle_difference(atan2(a.x, a.z), atan2(b.x, b.z)) / (6.0 * step))
 		wall.append(half_width + SHOULDER)
+	in_cave = _marks(caves)
+	on_bridge = _marks(bridges)
+	in_canyon = _marks(canyons)
+	for i in count:
+		if on_bridge[i] or in_cave[i]:
+			wall[i] = half_width - 0.6
+	_bank()
 	for t in tunnels:
 		var mid := int(t * count)
 		for k in range(-22, 23):
 			var i := (mid + k + count) % count
 			var squeeze := clampf((22 - absi(k)) / 10.0, 0.0, 1.0)
 			wall[i] = minf(wall[i], lerpf(half_width + SHOULDER, half_width - 0.6, squeeze))
+
+func _marks(ranges: PackedVector2Array) -> PackedByteArray:
+	var m: PackedByteArray = []
+	m.resize(count)
+	for q in ranges:
+		for i in range(int(q.x * count), int(q.y * count) + 1):
+			m[i % count] = 1
+	return m
+
+## Corners lean inwards. The y of "rgt" is how much the road rises per metre to the right.
+func _bank() -> void:
+	var want: PackedFloat32Array = []
+	for i in count:
+		var flat := in_cave[i] or i < 25 or i > count - 40
+		for t in ramps:
+			flat = flat or absf(wrapf(i * step - t.x * length, -length / 2, length / 2)) < 24.0
+		want.append(0.0 if flat else clampf(curv[i] * 7.5, -0.2, 0.2))
+	for i in count:
+		var sum := 0.0
+		for k in range(-9, 10):
+			sum += want[posmod(i + k, count)]
+		rgt[i].y = sum / 19.0
+	# walls close in gently before a bridge or cave
+	var hard := wall.duplicate()
+	for i in count:
+		for k in range(-8, 9):
+			var w := hard[posmod(i + k, count)]
+			if w < half_width:
+				wall[i] = minf(wall[i], w + absi(k) * 1.0)
 
 func point(s: float, lat := 0.0) -> Vector3:
 	s = fposmod(s, length)
@@ -118,8 +184,14 @@ func forward_at(s: float) -> Vector3:
 	var t := tan3[i]
 	return Vector3(t.x, 0, t.z).normalized()
 
+func flag(marks: PackedByteArray, s: float) -> bool:
+	return marks[int(fposmod(s, length) / step) % count] == 1
+
 func curve_at(s: float) -> float:
 	return curv[int(fposmod(s, length) / step) % count]
+
+func slope_at(s: float) -> float:
+	return tan3[int(fposmod(s, length) / step) % count].y
 
 func wall_at(s: float) -> float:
 	return wall[int(fposmod(s, length) / step) % count]
@@ -145,7 +217,8 @@ func locate(p: Vector3, near := -1.0) -> Vector2:
 	var fw := Vector3(tan3[best].x, 0, tan3[best].z).normalized()
 	var s := best * step + clampf(off.dot(fw), -step, step)
 	var q := p - point(s)
-	return Vector2(fposmod(s, length), q.dot(right_at(s)))
+	var rr := right_at(s)
+	return Vector2(fposmod(s, length), q.x * rr.x + q.z * rr.z)
 
 ## Height a kart drives on, ramps included.
 func surface(s: float, lat: float) -> float:
@@ -195,14 +268,20 @@ func _make_terrain() -> void:
 	var near: PackedFloat32Array = []
 	near.resize(n)
 	near.fill(REACH)
+	_near_any = near.duplicate()
+	var who: PackedInt32Array = []
+	who.resize(n)
+	who.fill(-1)
 	var wsum: PackedFloat32Array = []
 	wsum.resize(n)
 	var hsum: PackedFloat32Array = []
 	hsum.resize(n)
 	# every bit of road presses its height into the ground around it
-	var r := int(REACH / CELL)
-	for k in range(0, count, 2):
+	for k in range(0, count, 3):
 		var p := pos[k]
+		var q := rgt[k]
+		var bridge := on_bridge[k] == 1
+		var r := int((34.0 if bridge else REACH) / CELL)
 		var ci := int((p.x - _origin.x) / CELL)
 		var cj := int((p.z - _origin.y) / CELL)
 		for j in range(cj - r, cj + r + 1):
@@ -213,13 +292,22 @@ func _make_terrain() -> void:
 				if d2 > REACH * REACH:
 					continue
 				var id := j * _gw + i
+				var d := sqrt(d2)
+				if d < _near_any[id]:
+					_near_any[id] = d
+				if bridge:
+					continue
 				var w := 1.0 / (d2 * d2 * d2 + 1.0)
 				wsum[id] += w
-				hsum[id] += w * p.y
-				near[id] = minf(near[id], sqrt(d2))
+				hsum[id] += w * (p.y + clampf(dx * q.x + dz * q.z, -20.0, 20.0) * q.y)
+				if d < near[id]:
+					near[id] = d
+					who[id] = k
 	_noise.seed = title.hash()
 	_noise.frequency = 0.009
 	_grid_h.resize(n)
+	var roof: PackedByteArray = []
+	roof.resize(n)
 	var verts: PackedVector3Array = []
 	verts.resize(n)
 	for j in _gd:
@@ -228,11 +316,23 @@ func _make_terrain() -> void:
 			var x := _origin.x + i * CELL
 			var z := _origin.y + j * CELL
 			var base := hsum[id] / wsum[id] if wsum[id] > 0.0 else 0.0
-			var blend := smoothstep(half_width + SHOULDER + 3.0, REACH, near[id])
-			var hills := (_noise.get_noise_2d(x, z) * 0.9 + 0.35) * hill_height
+			var d := near[id]
+			var bumpy := _noise.get_noise_2d(x * 4.0, z * 4.0)
+			var hills := maxf((_noise.get_noise_2d(x, z) * 0.9 + 0.35) * hill_height, -1.0)
 			var rim := minf(minf(i, _gw - 1 - i), minf(j, _gd - 1 - j)) * CELL
-			hills += (1.0 - smoothstep(0.0, 110.0, rim)) * hill_height * 1.2
-			var h := lerpf(base - 0.35, maxf(hills, -1.0), blend)
+			hills += (1.0 - smoothstep(0.0, 110.0, rim)) * hill_height * 1.6
+			for l in lakes:
+				var shore := Vector2(x - l.x, z - l.z).length() + bumpy * 9.0
+				hills = lerpf(-9.0, hills, smoothstep(l.y - 10.0, l.y + 10.0, shore))
+			var edge := half_width + SHOULDER + 2.0
+			var h := lerpf(base - 0.35, hills, smoothstep(edge, REACH, d))
+			var k := who[id]
+			if k >= 0 and in_cave[k]:
+				# a mountain on top of the tunnel
+				h = maxf(hills, lerpf(base + 21.0 + bumpy * 5.0, hills, smoothstep(24.0, REACH, d)))
+				roof[id] = 1
+			elif k >= 0 and in_canyon[k]:
+				h = maxf(h, lerpf(base - 0.35, base + 21.0 + bumpy * 13.0, smoothstep(edge - 1.0, edge + 8.0, d)) * (1.0 - smoothstep(38.0, REACH, d)))
 			_grid_h[id] = h
 			verts[id] = Vector3(x, h, z)
 	var norms: PackedVector3Array = []
@@ -247,6 +347,10 @@ func _make_terrain() -> void:
 			var d := _grid_h[mini(j + 1, _gd - 1) * _gw + i]
 			norms[id] = Vector3(l - rr, CELL * 2, u - d).normalized()
 			if i < _gw - 1 and j < _gd - 1:
+				# leave a hole where a road drives into a mountain; the gate covers its edge
+				var mix := roof[id] + roof[id + 1] + roof[id + _gw] + roof[id + _gw + 1]
+				if mix > 0 and mix < 4 and near[id] < 17.0:
+					continue
 				idx.append_array([id, id + 1, id + _gw, id + 1, id + _gw + 1, id + _gw])
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
@@ -258,7 +362,7 @@ func _make_terrain() -> void:
 	var ground := MeshInstance3D.new()
 	ground.name = "Ground"
 	ground.mesh = mesh
-	ground.material_override = _mat("ground", {"col_a": ground_a, "col_b": ground_b, "fog": sky_low})
+	ground.material_override = _mat("ground", {"col_a": ground_a, "col_b": ground_b, "rock_a": rock_a, "rock_b": rock_b, "fog": sky_low})
 	ground.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(ground)
 	# CrewScatter and CrewMeadow look for the ground with a ray, so it needs a collider
@@ -272,7 +376,7 @@ func _make_terrain() -> void:
 	var plane := PlaneMesh.new()
 	plane.size = Vector2.ONE * 3000
 	far.mesh = plane
-	far.position = Vector3((lo.x + hi.x) / 2, -1.5, (lo.y + hi.y) / 2)
+	far.position = Vector3((lo.x + hi.x) / 2, -10.0, (lo.y + hi.y) / 2)
 	far.material_override = ground.material_override
 	far.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(far)
@@ -336,6 +440,11 @@ func _drop(path: String, s: float, lat: float, yaw_off := 0.0, sc := 1.0, up := 
 	n.rotation.y = atan2(f.x, f.z) + yaw_off
 	n.scale = Vector3.ONE * sc
 	add_child(n)
+	if path.contains("grandstand"):
+		# lots of tiny people: no need for their shadows
+		for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mi.visibility_range_end = 170.0
 	return n
 
 func _make_props() -> void:
@@ -356,14 +465,16 @@ func _make_props() -> void:
 	_drop("crew_items/track/finish_flag", 3, half_width + 5.5, PI, 1.6, -0.3)
 	_drop("crew_decor/trackside/sock_bunting", 60, 0, PI, 3.0, -0.4)
 	var out := half_width + SHOULDER + 5.0
-	for k in 3:
-		_drop(["crew_decor/trackside/grandstand", "crew_decor/trackside/grandstand_blue", "crew_decor/trackside/grandstand"][k], -8.0 - k * 13.0, -out, -PI / 2, 1.15, -0.4)
-	_drop("crew_decor/trackside/grandstand_blue", 18, out, PI / 2, 1.15, -0.4)
+	for k in 11:
+		for sd: float in [-1.0, 1.0]:
+			_drop("crew_decor/trackside/grandstand" + ("_blue" if (k + int(sd)) % 2 == 0 else ""), 100.0 - k * 13.0 - (0.0 if k < 7 else 6.0), sd * out, sd * PI / 2, 1.15, -0.4)
 	_drop("crew_decor/trackside/loud_speaker", 6, -out + 2, PI, 1.2, -0.4)
 	_drop("crew_decor/trackside/loud_speaker", 6, out - 2, PI, 1.2, -0.4)
 	_drop("crew_decor/trackside/tube_man", -52, -out + 3, PI, 1.4, -0.4)
 	_drop("crew_decor/trackside/tube_man_blue", -52, out - 3, PI, 1.4, -0.4)
 	_drop("crew_decor/trackside/balloon_bunch", 12, -out + 3, 0, 1.2, -0.4)
+	for b in buntings:
+		_drop("crew_decor/trackside/sock_bunting", b * length, 0, PI, 3.0, -0.4)
 	# walls: ropes on straights, pillows in corners
 	var used := -99.0
 	var boards := ["crew_decor/trackside/billboard_wow", "crew_decor/trackside/billboard_peel_out", "crew_decor/trackside/billboard_cry_more"]
@@ -371,6 +482,9 @@ func _make_props() -> void:
 	var last_board := 0.0
 	var s := 22.0
 	while s < length - 22.0:
+		if flag(on_bridge, s) or flag(in_cave, s) or wall_at(s) < half_width + SHOULDER - 0.5:
+			s += 4.0
+			continue
 		var c := curve_at(s)
 		var sharp := absf(c)
 		var side := signf(c) # bend left (+): the outside is on the right (+)
@@ -382,7 +496,7 @@ func _make_props() -> void:
 		if sharp > 1.0 / 75.0:
 			var b := _drop("crew_decor/trackside/pillow_bale", s, side * edge, PI / 2, 1.5, -0.35)
 			bales.append({"s": s, "side": side, "node": b, "next": 0.0})
-			if s - last_board > 85.0:
+			if s - last_board > 85.0 and not flag(in_canyon, s):
 				last_board = s
 				_drop(boards[board_i % 3], s, side * (edge + 7.0), PI + side * 0.5, 1.5, -0.4)
 				board_i += 1
@@ -391,7 +505,7 @@ func _make_props() -> void:
 				_drop("crew_items/track/" + hand, s - 24.0, side * (wall_at(s - 24.0) - 1.0), PI, 1.7, -0.35)
 			s += 6.4
 		else:
-			if s - used > 34.0:
+			if s - used > 34.0 and not flag(in_canyon, s):
 				used = s
 				for sd: float in [-1.0, 1.0]:
 					_drop("crew_decor/trackside/rope_fence", s, sd * edge, PI / 2, 1.0, -0.35)
@@ -400,6 +514,222 @@ func _make_props() -> void:
 						_drop("crew_items/track/grumpy_cone", s + 20.0, sd * edge, PI, 1.5, -0.35)
 						_drop("crew_decor/trackside/eye_lamp", s + 9.0, sd * edge, PI - sd * 0.6, 1.1, -0.35)
 			s += 6.0
+
+# --- tunnels, bridges, lakes ----------------------------------------------------------------
+
+func _toon(color: Color, outline := 0.22) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://game/shaders/plain.gdshader")
+	m.set_shader_parameter("color", color)
+	if outline > 0.0:
+		var o := ShaderMaterial.new()
+		o.shader = load("res://game/shaders/outline.gdshader")
+		o.set_shader_parameter("width", outline)
+		m.next_pass = o
+	return m
+
+func _mesh(m: Mesh, mat: Material, at: Vector3, parent: Node = self) -> MeshInstance3D:
+	var n := MeshInstance3D.new()
+	n.mesh = m
+	n.material_override = mat
+	n.position = at
+	parent.add_child(n)
+	return n
+
+func _ball(r: float) -> SphereMesh:
+	var b := SphereMesh.new()
+	b.radius = r
+	b.height = r * 2.0
+	b.radial_segments = 24
+	b.rings = 12
+	return b
+
+## Sweeps an outline (x = right, y = up, uv.x) along the road.
+func _sweep(from: float, to: float, shape: PackedVector3Array, mat: Material, shadow := true) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rows := maxi(2, int((to - from) / 3.0))
+	var w := shape.size()
+	for i in rows + 1:
+		var s := from + (to - from) * i / rows
+		for q in shape:
+			st.set_uv(Vector2(q.z, s))
+			st.add_vertex(point(s, q.x) + Vector3.UP * q.y)
+	for i in rows:
+		for k in w - 1:
+			var a := i * w + k
+			for v: int in [a, a + 1, a + w, a + 1, a + w + 1, a + w]:
+				st.add_index(v)
+	st.generate_normals()
+	var m := _mesh(st.commit(), mat, Vector3.ZERO)
+	if not shadow:
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+func _make_set_pieces() -> void:
+	for l in lakes:
+		var disc := CylinderMesh.new()
+		disc.top_radius = l.y + 34.0
+		disc.bottom_radius = l.y + 34.0
+		disc.height = 0.1
+		disc.radial_segments = 48
+		_mesh(disc, _mat("water", {"col_a": water_a, "col_b": water_b, "flow": water_flow}), Vector3(l.x, WATER, l.z)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for c in caves:
+		var a := c.x * length
+		var b := c.y * length
+		var arch: PackedVector3Array = []
+		for i in 29:
+			var u := i / 28.0
+			var g := lerpf(-0.13, PI + 0.13, u)
+			arch.append(Vector3(cos(g) * TUBE, 1.6 + sin(g) * TUBE, u))
+		_sweep(a - 1.5, b + 1.5, arch, _mat("tube", {"kind": cave_kind, "col_a": cave_a, "col_b": cave_b}))
+		for sd: float in [-1.0, 1.0]:
+			_sweep(a - 3.0, b + 3.0, [Vector3(sd * (half_width - 0.1), 0.02, 0), Vector3(sd * (TUBE + 1.0), 0.02, 0)], _toon(rock_b, 0.0), false)
+		_gate(a, -1.0)
+		_gate(b, 1.0)
+		# something is awake in there
+		var s := a + 14.0
+		var i := 0
+		while s < b - 12.0:
+			var g := [0.75, 2.3, 1.5][i % 3] as float
+			_eyes(point(s, cos(g) * (TUBE - 0.4)) + Vector3.UP * (1.6 + sin(g) * (TUBE - 0.4)), -forward_at(s), 1.0)
+			s += 15.0
+			i += 1
+	for c in bridges:
+		var a := c.x * length - 4.0
+		var b := c.y * length + 4.0
+		var h := half_width
+		_sweep(a, b, [Vector3(-h, 0, 0), Vector3(-h - 0.8, 0, 0), Vector3(-h - 0.8, -2.2, 0), Vector3(-h + 3, -3.4, 0), Vector3(h - 3, -3.4, 0), Vector3(h + 0.8, -2.2, 0), Vector3(h + 0.8, 0, 0), Vector3(h, 0, 0)], _toon(rock_a, 0.0))
+		for sd: float in [-1.0, 1.0]:
+			for rail: Array in [[1.0, kerb_a], [2.2, kerb_b]]:
+				var ring: PackedVector3Array = []
+				for k in 9:
+					ring.append(Vector3(sd * (h + 0.35) + cos(k * TAU / 8) * 0.28, rail[0] + sin(k * TAU / 8) * 0.28, 0))
+				_sweep(a, b, ring, _toon(rail[1], 0.12))
+		var post := CylinderMesh.new()
+		post.top_radius = 0.4
+		post.bottom_radius = 0.5
+		post.height = 3.4
+		var pm := _toon(Color("ffb52e"))
+		var s := a
+		while s <= b:
+			for sd: float in [-1.0, 1.0]:
+				_mesh(post, pm, point(s, sd * (h + 0.35)) + Vector3.UP * 1.4)
+			s += 9.0
+		s = a + 14.0
+		while s < b - 8.0:
+			for sd: float in [-1.0, 1.0]:
+				var top := point(s, sd * 7.0) - Vector3.UP * 2.6
+				var foot := height_at(top.x, top.z) - 2.0
+				if top.y - foot < 5.0 or _over_road(top, s):
+					continue
+				var leg := CylinderMesh.new()
+				leg.top_radius = 1.3
+				leg.bottom_radius = 1.9
+				leg.height = top.y - foot
+				_mesh(leg, _toon(kerb_a if sd > 0 else kerb_b), Vector3(top.x, (top.y + foot) / 2, top.z))
+			s += 24.0
+
+func _over_road(p: Vector3, own: float) -> bool:
+	for i in range(0, count, 2):
+		if absf(wrapf(i * step - own, -length / 2, length / 2)) > 60.0 and Vector2(pos[i].x - p.x, pos[i].z - p.z).length() < half_width + 5.0:
+			return true
+	return false
+
+func _in_lake(p: Vector3) -> bool:
+	for l in lakes:
+		if Vector2(p.x - l.x, p.z - l.z).length() < l.y + 6.0:
+			return true
+	return false
+
+## The mouth of a tunnel: a sleepy giant that has the road for breakfast.
+func _gate(s: float, dir: float) -> void:
+	var f := forward_at(s) * dir
+	var n := Node3D.new()
+	n.position = point(s)
+	n.rotation.y = atan2(f.x, f.z)
+	add_child(n)
+	# head: a thick plate with an arch cut out
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var steps := 32
+	var ring := func(u: float, out: bool, z: float) -> Vector3:
+		var g := lerpf(-0.2, PI + 0.2, u)
+		var rx := 26.0 if out else TUBE - 0.1
+		var ry := 27.0 if out else TUBE - 0.1
+		return Vector3(cos(g) * rx, 1.6 + sin(g) * ry, z)
+	for i in steps:
+		var u := float(i) / steps
+		var v := float(i + 1) / steps
+		for quad: Array in [[ring.call(u, false, 2.0), ring.call(v, false, 2.0), ring.call(u, true, 2.0), ring.call(v, true, 2.0)],
+				[ring.call(u, true, 2.0), ring.call(v, true, 2.0), ring.call(u, true, -5.0), ring.call(v, true, -5.0)]]:
+			for k: int in [0, 1, 2, 1, 3, 2]:
+				st.add_vertex(quad[k])
+	st.generate_normals()
+	_mesh(st.commit(), _toon(rock_a, 0.35), Vector3.ZERO, n)
+	# lips
+	var lip := SurfaceTool.new()
+	lip.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in steps + 1:
+		var g := lerpf(-0.13, PI + 0.13, float(i) / steps)
+		for k in 9:
+			var h := k * TAU / 8
+			var rr := TUBE + 0.7 + cos(h) * 1.5
+			lip.add_vertex(Vector3(cos(g) * rr, 1.6 + sin(g) * rr, 2.4 + sin(h) * 1.5))
+	for i in steps:
+		for k in 8:
+			var a := i * 9 + k
+			for v: int in [a, a + 9, a + 1, a + 1, a + 9, a + 10]:
+				lip.add_index(v)
+	lip.generate_normals()
+	_mesh(lip.commit(), _toon(cave_a, 0.3), Vector3.ZERO, n)
+	var tooth := BoxMesh.new()
+	tooth.size = Vector3(2.4, 2.2, 0.9)
+	var white := _toon(Color("fff6df"), 0.2)
+	for i in range(-2, 3):
+		var x := i * 2.8
+		_mesh(tooth, white, Vector3(x, 1.6 + sqrt(TUBE * TUBE - x * x) - 1.0, 2.0), n)
+	_eyes(n.to_global(Vector3(0, 21.0, 2.5)) if n.is_inside_tree() else Vector3.ZERO, f, 3.6)
+
+func _eyes(at: Vector3, look: Vector3, r: float) -> void:
+	var n := Node3D.new()
+	n.position = at
+	n.rotation.y = atan2(look.x, look.z)
+	add_child(n)
+	for sd: float in [-1.0, 1.0]:
+		_mesh(_ball(r), _toon(Color("fffaf0"), r * 0.07), Vector3(sd * r * 1.25, 0, 0), n)
+		_mesh(_ball(r * 0.55), _toon(Color("1d1230"), 0.0), Vector3(sd * r * 1.15, -r * 0.18, r * 0.58), n)
+		_mesh(_ball(r * 0.16), _toon(Color.WHITE, 0.0), Vector3(sd * r * 1.15 + r * 0.2, r * 0.06, r * 1.04), n)
+		var lid := SphereMesh.new()
+		lid.radius = r * 1.1
+		lid.height = r * 1.1
+		lid.is_hemisphere = true
+		_mesh(lid, _toon(rock_b, r * 0.05), Vector3(sd * r * 1.25, r * 0.02, 0), n).rotation = Vector3(0.12, 0, -sd * 0.14)
+
+func _make_avenues() -> void:
+	for a in avenues:
+		var list: Array = a.scenes
+		var s: float = a.from * length
+		var i := 0
+		while s < a.to * length:
+			for sd: float in [-1.0, 1.0]:
+				if a.sides != 0 and a.sides != int(sd):
+					continue
+				var lat: float = sd * (half_width + SHOULDER + a.off + (0.0 if a.face else a.size * 1.2) + randf_range(0.0, 1.5) * (0.0 if a.face else 2.0))
+				var at: float = s + (0.0 if a.face else randf_range(-0.3, 0.3) * a.gap)
+				var p := point(at, lat)
+				var u := clampi(int((p.x - _origin.x) / CELL), 0, _gw - 1)
+				var v := clampi(int((p.z - _origin.y) / CELL), 0, _gd - 1)
+				if _near_any[v * _gw + u] < absf(lat) - 6.0:
+					continue # another bit of road is in the way
+				var size: float = a.size * (1.0 if a.face else randf_range(0.8, 1.25))
+				var path: String = list[(i + (1 if sd > 0 else 0)) % list.size()]
+				var n := _drop(path, at, lat, sd * PI / 2 if a.face else PI + sd * randf_range(0.2, 1.0), size)
+				n.position.y = maxf(height_at(p.x, p.z), WATER if _in_lake(p) else -99.0) - 0.25 * size
+				if n is CrewDecor:
+					for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+						mi.visibility_range_end = 330.0 if a.size > 2.0 else 210.0
+			i += 1
+			s += a.gap
 
 func squish_near(s: float, side: float) -> void:
 	for b in bales:
