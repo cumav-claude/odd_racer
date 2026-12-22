@@ -1,0 +1,37 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://dlnc8t5u87a83"
+path="res://.godot/imported/sock_tree_kart_paint.png-5d03a4d3129e0d17cc74f3533612feca.ctex"
+metadata={
+"vram_texture": false
+}
+generator_parameters={
+"md5": "c2eab8e786f05d2a1baf56d45ec2195a"
+}
+
+[deps]
+
+source_file="res://crew_decor/models/sock_tree_kart_paint.png"
+dest_files=["res://.godot/imported/sock_tree_kart_paint.png-5d03a4d3129e0d17cc74f3533612feca.ctex"]
+
+[params]
+
+compress/mode=0
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+roughness/mode=0
+roughness/src_normal=""
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=1

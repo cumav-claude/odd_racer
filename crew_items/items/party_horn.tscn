@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://crew_items/crew_prop.gd" id="1_xosqe"]
+[ext_resource type="PackedScene" path="res://crew_items/models/party_horn.glb" id="2_fl3xu"]
+
+[node name="PartyHorn" type="Node3D"]
+script = ExtResource("1_xosqe")
+
+[node name="Model" type="Node3D" parent="." instance=ExtResource("2_fl3xu")]

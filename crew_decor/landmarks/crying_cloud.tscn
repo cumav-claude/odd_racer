@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://crew_decor/crew_decor.gd" id="1_vkmms"]
+[ext_resource type="PackedScene" path="res://crew_decor/models/crying_cloud.glb" id="2_n0xn6"]
+
+[node name="CryingCloud" type="Node3D"]
+script = ExtResource("1_vkmms")
+
+[node name="Model" type="Node3D" parent="." instance=ExtResource("2_n0xn6")]

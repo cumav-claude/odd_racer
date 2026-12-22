@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://crew_decor/crew_decor.gd" id="1_g3mab"]
+[ext_resource type="PackedScene" path="res://crew_decor/models/grandstand.glb" id="2_po1ru"]
+
+[node name="Grandstand" type="Node3D"]
+script = ExtResource("1_g3mab")
+
+[node name="Model" type="Node3D" parent="." instance=ExtResource("2_po1ru")]

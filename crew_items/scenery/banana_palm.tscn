@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://crew_items/crew_prop.gd" id="1_x3g7u"]
+[ext_resource type="PackedScene" path="res://crew_items/models/banana_palm.glb" id="2_t2v3o"]
+
+[node name="BananaPalm" type="Node3D"]
+script = ExtResource("1_x3g7u")
+
+[node name="Model" type="Node3D" parent="." instance=ExtResource("2_t2v3o")]

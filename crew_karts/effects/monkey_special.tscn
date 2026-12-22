@@ -1,0 +1,53 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="ArrayMesh" path="res://crew_karts/effects/shapes/drop.res" id="1_f20ax"]
+[ext_resource type="ArrayMesh" path="res://crew_karts/effects/shapes/puddle.res" id="2_ihw07"]
+
+[sub_resource type="Curve" id="Curve_cxlu6"]
+_data = [Vector2(0, 0.25), 0.0, 0.0, 0, 0, Vector2(0.12, 1), 0.0, 0.0, 0, 0, Vector2(0.7, 0.9), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="Curve" id="Curve_624lq"]
+_data = [Vector2(0, 0.25), 0.0, 0.0, 0, 0, Vector2(0.12, 1), 0.0, 0.0, 0, 0, Vector2(0.7, 0.9), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[node name="MonkeySpecial" type="Node3D"]
+
+[node name="Drop" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 60
+lifetime = 1.2
+one_shot = true
+explosiveness = 0.95
+mesh = ExtResource("1_f20ax")
+direction = Vector3(0, 1, 0)
+spread = 70.0
+gravity = Vector3(0, -18, 0)
+initial_velocity_min = 8.0
+initial_velocity_max = 15.0
+angular_velocity_min = -260.0
+angular_velocity_max = 260.0
+angle_min = -180.0
+angle_max = 180.0
+scale_amount_max = 2.4
+scale_amount_curve = SubResource("Curve_cxlu6")
+
+[node name="Puddle" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
+cast_shadow = 0
+emitting = false
+amount = 7
+lifetime = 2.4
+one_shot = true
+explosiveness = 0.95
+mesh = ExtResource("2_ihw07")
+emission_shape = 3
+emission_box_extents = Vector3(3.5, 0.02, 4)
+direction = Vector3(0, 1, 0)
+spread = 0.0
+gravity = Vector3(0, 0, 0)
+angle_min = -180.0
+angle_max = 180.0
+scale_amount_max = 2.0
+scale_amount_curve = SubResource("Curve_624lq")

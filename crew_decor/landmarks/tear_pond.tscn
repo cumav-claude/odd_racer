@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://crew_decor/crew_decor.gd" id="1_3kdbf"]
+[ext_resource type="PackedScene" path="res://crew_decor/models/tear_pond.glb" id="2_qkfoa"]
+
+[node name="TearPond" type="Node3D"]
+script = ExtResource("1_3kdbf")
+
+[node name="Model" type="Node3D" parent="." instance=ExtResource("2_qkfoa")]

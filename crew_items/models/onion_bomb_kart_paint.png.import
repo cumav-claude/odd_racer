@@ -1,0 +1,37 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://d22ip46qdgtp"
+path="res://.godot/imported/onion_bomb_kart_paint.png-f8ee78925c8e3c8ed581d0a40ae29fec.ctex"
+metadata={
+"vram_texture": false
+}
+generator_parameters={
+"md5": "a39525daefe98991ec9bbaf628c2902e"
+}
+
+[deps]
+
+source_file="res://crew_items/models/onion_bomb_kart_paint.png"
+dest_files=["res://.godot/imported/onion_bomb_kart_paint.png-f8ee78925c8e3c8ed581d0a40ae29fec.ctex"]
+
+[params]
+
+compress/mode=0
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+roughness/mode=0
+roughness/src_normal=""
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=1

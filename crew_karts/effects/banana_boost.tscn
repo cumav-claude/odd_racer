@@ -1,0 +1,73 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="ArrayMesh" path="res://crew_karts/effects/shapes/confetti0.res" id="1_s3pb6"]
+[ext_resource type="ArrayMesh" path="res://crew_karts/effects/shapes/confetti1.res" id="2_occwu"]
+[ext_resource type="ArrayMesh" path="res://crew_karts/effects/shapes/confetti2.res" id="3_yg0pm"]
+
+[sub_resource type="Curve" id="Curve_5dpsf"]
+_data = [Vector2(0, 0.25), 0.0, 0.0, 0, 0, Vector2(0.12, 1), 0.0, 0.0, 0, 0, Vector2(0.7, 0.9), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="Curve" id="Curve_oycfr"]
+_data = [Vector2(0, 0.25), 0.0, 0.0, 0, 0, Vector2(0.12, 1), 0.0, 0.0, 0, 0, Vector2(0.7, 0.9), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="Curve" id="Curve_jhdtc"]
+_data = [Vector2(0, 0.25), 0.0, 0.0, 0, 0, Vector2(0.12, 1), 0.0, 0.0, 0, 0, Vector2(0.7, 0.9), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[node name="BananaBoost" type="Node3D"]
+
+[node name="Confetti0" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 24
+lifetime = 1.2
+mesh = ExtResource("1_s3pb6")
+direction = Vector3(0, 0.5, -1)
+spread = 24.0
+gravity = Vector3(0, -9, 0)
+initial_velocity_min = 9.0
+initial_velocity_max = 16.0
+angular_velocity_min = -260.0
+angular_velocity_max = 260.0
+angle_min = -180.0
+angle_max = 180.0
+scale_amount_max = 1.8
+scale_amount_curve = SubResource("Curve_5dpsf")
+
+[node name="Confetti1" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 24
+lifetime = 1.2
+mesh = ExtResource("2_occwu")
+direction = Vector3(0, 0.5, -1)
+spread = 24.0
+gravity = Vector3(0, -9, 0)
+initial_velocity_min = 9.0
+initial_velocity_max = 16.0
+angular_velocity_min = -260.0
+angular_velocity_max = 260.0
+angle_min = -180.0
+angle_max = 180.0
+scale_amount_max = 1.8
+scale_amount_curve = SubResource("Curve_oycfr")
+
+[node name="Confetti2" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 24
+lifetime = 1.2
+mesh = ExtResource("3_yg0pm")
+direction = Vector3(0, 0.5, -1)
+spread = 24.0
+gravity = Vector3(0, -9, 0)
+initial_velocity_min = 9.0
+initial_velocity_max = 16.0
+angular_velocity_min = -260.0
+angular_velocity_max = 260.0
+angle_min = -180.0
+angle_max = 180.0
+scale_amount_max = 1.8
+scale_amount_curve = SubResource("Curve_jhdtc")

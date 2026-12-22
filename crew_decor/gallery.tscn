@@ -1,0 +1,305 @@
+[gd_scene load_steps=57 format=3]
+
+[ext_resource type="PackedScene" path="res://crew_decor/ground/flower_patch.tscn" id="1_rm1i1"]
+[ext_resource type="Script" path="res://crew_decor/crew_decor.gd" id="2_4y22m"]
+[ext_resource type="PackedScene" path="res://crew_decor/ground/grass_tuft.tscn" id="3_vdj6w"]
+[ext_resource type="PackedScene" path="res://crew_decor/ground/mushroom_gang.tscn" id="4_sy2q2"]
+[ext_resource type="PackedScene" path="res://crew_decor/ground/mushroom_gang_blue.tscn" id="5_f5vvf"]
+[ext_resource type="PackedScene" path="res://crew_decor/ground/onion_patch.tscn" id="6_jn4u5"]
+[ext_resource type="PackedScene" path="res://crew_decor/ground/pebbles.tscn" id="7_4hob6"]
+[ext_resource type="PackedScene" path="res://crew_decor/ground/peeking_bush.tscn" id="8_1v5qt"]
+[ext_resource type="PackedScene" path="res://crew_decor/ground/peeking_bush_pink.tscn" id="9_tcm7h"]
+[ext_resource type="PackedScene" path="res://crew_decor/ground/sleepy_rock.tscn" id="10_bt6nm"]
+[ext_resource type="PackedScene" path="res://crew_decor/ground/sleepy_rock_moss.tscn" id="11_t3b7f"]
+[ext_resource type="PackedScene" path="res://crew_decor/plants/beanie_tree.tscn" id="12_tibft"]
+[ext_resource type="PackedScene" path="res://crew_decor/plants/beanie_tree_gold.tscn" id="13_3xxmr"]
+[ext_resource type="PackedScene" path="res://crew_decor/plants/beanie_tree_red.tscn" id="14_gi03v"]
+[ext_resource type="PackedScene" path="res://crew_decor/plants/boxing_cactus.tscn" id="15_81tww"]
+[ext_resource type="PackedScene" path="res://crew_decor/plants/boxing_cactus_purple.tscn" id="16_hqkf2"]
+[ext_resource type="PackedScene" path="res://crew_decor/plants/cloud_pine.tscn" id="17_8ps30"]
+[ext_resource type="PackedScene" path="res://crew_decor/plants/fried_egg_flower.tscn" id="18_355hs"]
+[ext_resource type="PackedScene" path="res://crew_decor/plants/lollipop_tree.tscn" id="19_37n8d"]
+[ext_resource type="PackedScene" path="res://crew_decor/plants/lollipop_tree_blue.tscn" id="20_jopfl"]
+[ext_resource type="PackedScene" path="res://crew_decor/plants/lollipop_tree_lemon.tscn" id="21_mw436"]
+[ext_resource type="PackedScene" path="res://crew_decor/plants/lollipop_tree_mint.tscn" id="22_smcnv"]
+[ext_resource type="PackedScene" path="res://crew_decor/plants/snail_shell_tree.tscn" id="23_8bwpa"]
+[ext_resource type="PackedScene" path="res://crew_decor/plants/sock_tree.tscn" id="24_nxesy"]
+[ext_resource type="PackedScene" path="res://crew_decor/plants/sock_tree_autumn.tscn" id="25_0rr03"]
+[ext_resource type="PackedScene" path="res://crew_decor/trackside/balloon_bunch.tscn" id="26_ooi4c"]
+[ext_resource type="PackedScene" path="res://crew_decor/trackside/billboard_cry_more.tscn" id="27_wfdaa"]
+[ext_resource type="PackedScene" path="res://crew_decor/trackside/billboard_peel_out.tscn" id="28_qstx7"]
+[ext_resource type="PackedScene" path="res://crew_decor/trackside/billboard_wow.tscn" id="29_5ve6y"]
+[ext_resource type="PackedScene" path="res://crew_decor/trackside/eye_lamp.tscn" id="30_h4y0o"]
+[ext_resource type="PackedScene" path="res://crew_decor/trackside/grandstand.tscn" id="31_uxbbi"]
+[ext_resource type="PackedScene" path="res://crew_decor/trackside/grandstand_blue.tscn" id="32_w7r2r"]
+[ext_resource type="PackedScene" path="res://crew_decor/trackside/loud_speaker.tscn" id="33_duepb"]
+[ext_resource type="PackedScene" path="res://crew_decor/trackside/pillow_bale.tscn" id="34_uxm4q"]
+[ext_resource type="PackedScene" path="res://crew_decor/trackside/rope_fence.tscn" id="35_uaefs"]
+[ext_resource type="PackedScene" path="res://crew_decor/trackside/sock_bunting.tscn" id="36_bn0em"]
+[ext_resource type="PackedScene" path="res://crew_decor/trackside/tube_man.tscn" id="37_qafvu"]
+[ext_resource type="PackedScene" path="res://crew_decor/trackside/tube_man_blue.tscn" id="38_lq5oc"]
+[ext_resource type="PackedScene" path="res://crew_decor/landmarks/beanie_balloon.tscn" id="39_gm276"]
+[ext_resource type="PackedScene" path="res://crew_decor/landmarks/beanie_balloon_pink.tscn" id="40_5tb6m"]
+[ext_resource type="PackedScene" path="res://crew_decor/landmarks/beanie_balloon_red.tscn" id="41_xcs18"]
+[ext_resource type="PackedScene" path="res://crew_decor/landmarks/burping_volcano.tscn" id="42_kfpt0"]
+[ext_resource type="PackedScene" path="res://crew_decor/landmarks/burping_volcano_ice.tscn" id="43_0c5rj"]
+[ext_resource type="PackedScene" path="res://crew_decor/landmarks/crying_cloud.tscn" id="44_8wqtj"]
+[ext_resource type="PackedScene" path="res://crew_decor/landmarks/crying_hill.tscn" id="45_dtwuk"]
+[ext_resource type="PackedScene" path="res://crew_decor/landmarks/floating_island.tscn" id="46_m2apt"]
+[ext_resource type="PackedScene" path="res://crew_decor/landmarks/shoebox_tunnel.tscn" id="47_liyta"]
+[ext_resource type="PackedScene" path="res://crew_decor/landmarks/sleepy_sun.tscn" id="48_sda73"]
+[ext_resource type="PackedScene" path="res://crew_decor/landmarks/sneaker_house.tscn" id="49_6m1xp"]
+[ext_resource type="PackedScene" path="res://crew_decor/landmarks/sneaker_house_mint.tscn" id="50_mrgg0"]
+[ext_resource type="PackedScene" path="res://crew_decor/landmarks/sneaker_house_red.tscn" id="51_s5fo0"]
+[ext_resource type="PackedScene" path="res://crew_decor/landmarks/sneaker_snail.tscn" id="52_m8fyu"]
+[ext_resource type="PackedScene" path="res://crew_decor/landmarks/tear_pond.tscn" id="53_d15bq"]
+
+[sub_resource type="Environment" id="Environment_tu0ir"]
+background_mode = 1
+background_color = Color(1, 0.811765, 0.301961, 1)
+ambient_light_source = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ejoby"]
+albedo_color = Color(0.498039, 0.819608, 0.658824, 1)
+metallic_specular = 0.0
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_m3tnu"]
+material = SubResource("StandardMaterial3D_ejoby")
+size = Vector2(500, 260)
+
+[node name="Gallery" type="Node3D"]
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.848048, 0.393807, -0.354585, 0, 0.669131, 0.743145, 0.529919, -0.630223, 0.567455, 0, 0, 0)
+shadow_enabled = true
+shadow_opacity = 0.55
+directional_shadow_max_distance = 220.0
+
+[node name="Sky" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_tu0ir")
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.920505, 0.390731, 0, -0.390731, 0.920505, 0, 58, 136)
+fov = 40.0
+far = 600.0
+
+[node name="FlowerPatch" type="Node3D" parent="." instance=ExtResource("1_rm1i1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0, 41)
+script = ExtResource("2_4y22m")
+draw_distance = 120.0
+
+[node name="GrassTuft" type="Node3D" parent="." instance=ExtResource("3_vdj6w")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.6, 0, 41)
+script = ExtResource("2_4y22m")
+draw_distance = 120.0
+
+[node name="MushroomGang" type="Node3D" parent="." instance=ExtResource("4_sy2q2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0, 41)
+script = ExtResource("2_4y22m")
+draw_distance = 120.0
+
+[node name="MushroomGangBlue" type="Node3D" parent="." instance=ExtResource("5_f5vvf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42, 0, 56)
+script = ExtResource("2_4y22m")
+draw_distance = 120.0
+
+[node name="OnionPatch" type="Node3D" parent="." instance=ExtResource("6_jn4u5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0, 41)
+script = ExtResource("2_4y22m")
+draw_distance = 120.0
+
+[node name="Pebbles" type="Node3D" parent="." instance=ExtResource("7_4hob6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 0, 41)
+script = ExtResource("2_4y22m")
+draw_distance = 120.0
+
+[node name="PeekingBush" type="Node3D" parent="." instance=ExtResource("8_1v5qt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, 41)
+script = ExtResource("2_4y22m")
+draw_distance = 120.0
+
+[node name="PeekingBushPink" type="Node3D" parent="." instance=ExtResource("9_tcm7h")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.6, 0, 56)
+script = ExtResource("2_4y22m")
+draw_distance = 120.0
+
+[node name="SleepyRock" type="Node3D" parent="." instance=ExtResource("10_bt6nm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.4, 0, 41)
+script = ExtResource("2_4y22m")
+draw_distance = 120.0
+
+[node name="SleepyRockMoss" type="Node3D" parent="." instance=ExtResource("11_t3b7f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.2, 0, 56)
+script = ExtResource("2_4y22m")
+draw_distance = 120.0
+
+[node name="BeanieTree" type="Node3D" parent="." instance=ExtResource("12_tibft")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 0, 26)
+script = ExtResource("2_4y22m")
+
+[node name="BeanieTreeGold" type="Node3D" parent="." instance=ExtResource("13_3xxmr")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.8, 0, 56)
+script = ExtResource("2_4y22m")
+
+[node name="BeanieTreeRed" type="Node3D" parent="." instance=ExtResource("14_gi03v")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.4, 0, 56)
+script = ExtResource("2_4y22m")
+
+[node name="BoxingCactus" type="Node3D" parent="." instance=ExtResource("15_81tww")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, 26)
+script = ExtResource("2_4y22m")
+
+[node name="BoxingCactusPurple" type="Node3D" parent="." instance=ExtResource("16_hqkf2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 56)
+script = ExtResource("2_4y22m")
+
+[node name="CloudPine" type="Node3D" parent="." instance=ExtResource("17_8ps30")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.4, 0, 56)
+script = ExtResource("2_4y22m")
+
+[node name="FriedEggFlower" type="Node3D" parent="." instance=ExtResource("18_355hs")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.8, 0, 56)
+script = ExtResource("2_4y22m")
+
+[node name="LollipopTree" type="Node3D" parent="." instance=ExtResource("19_37n8d")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, 26)
+script = ExtResource("2_4y22m")
+
+[node name="LollipopTreeBlue" type="Node3D" parent="." instance=ExtResource("20_jopfl")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.2, 0, 56)
+script = ExtResource("2_4y22m")
+
+[node name="LollipopTreeLemon" type="Node3D" parent="." instance=ExtResource("21_mw436")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.6, 0, 56)
+script = ExtResource("2_4y22m")
+
+[node name="LollipopTreeMint" type="Node3D" parent="." instance=ExtResource("22_smcnv")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42, 0, 69)
+script = ExtResource("2_4y22m")
+
+[node name="SnailShellTree" type="Node3D" parent="." instance=ExtResource("23_8bwpa")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.6, 0, 69)
+script = ExtResource("2_4y22m")
+
+[node name="SockTree" type="Node3D" parent="." instance=ExtResource("24_nxesy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 26)
+script = ExtResource("2_4y22m")
+
+[node name="SockTreeAutumn" type="Node3D" parent="." instance=ExtResource("25_0rr03")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.2, 0, 69)
+script = ExtResource("2_4y22m")
+
+[node name="BalloonBunch" type="Node3D" parent="." instance=ExtResource("26_ooi4c")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0, 15)
+script = ExtResource("2_4y22m")
+
+[node name="BillboardCryMore" type="Node3D" parent="." instance=ExtResource("27_wfdaa")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, -2)
+script = ExtResource("2_4y22m")
+
+[node name="BillboardPeelOut" type="Node3D" parent="." instance=ExtResource("28_qstx7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 0, -2)
+script = ExtResource("2_4y22m")
+
+[node name="BillboardWow" type="Node3D" parent="." instance=ExtResource("29_5ve6y")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -2)
+script = ExtResource("2_4y22m")
+
+[node name="EyeLamp" type="Node3D" parent="." instance=ExtResource("30_h4y0o")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 14)
+script = ExtResource("2_4y22m")
+
+[node name="Grandstand" type="Node3D" parent="." instance=ExtResource("31_uxbbi")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, 12)
+script = ExtResource("2_4y22m")
+
+[node name="GrandstandBlue" type="Node3D" parent="." instance=ExtResource("32_w7r2r")]
+transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, -13.8, 0, 69)
+script = ExtResource("2_4y22m")
+
+[node name="LoudSpeaker" type="Node3D" parent="." instance=ExtResource("33_duepb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0, 14)
+script = ExtResource("2_4y22m")
+
+[node name="PillowBale" type="Node3D" parent="." instance=ExtResource("34_uxm4q")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, 27)
+script = ExtResource("2_4y22m")
+
+[node name="RopeFence" type="Node3D" parent="." instance=ExtResource("35_uaefs")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 0, 26)
+script = ExtResource("2_4y22m")
+
+[node name="SockBunting" type="Node3D" parent="." instance=ExtResource("36_bn0em")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 27)
+script = ExtResource("2_4y22m")
+
+[node name="TubeMan" type="Node3D" parent="." instance=ExtResource("37_qafvu")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 0, -6)
+script = ExtResource("2_4y22m")
+
+[node name="TubeManBlue" type="Node3D" parent="." instance=ExtResource("38_lq5oc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.4, 0, 69)
+script = ExtResource("2_4y22m")
+
+[node name="BeanieBalloon" type="Node3D" parent="." instance=ExtResource("39_gm276")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 12, -20)
+script = ExtResource("2_4y22m")
+
+[node name="BeanieBalloonPink" type="Node3D" parent="." instance=ExtResource("40_5tb6m")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 5, 3, 69)
+script = ExtResource("2_4y22m")
+
+[node name="BeanieBalloonRed" type="Node3D" parent="." instance=ExtResource("41_xcs18")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 14.4, 3, 69)
+script = ExtResource("2_4y22m")
+
+[node name="BurpingVolcano" type="Node3D" parent="." instance=ExtResource("42_kfpt0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44, 0, -44)
+script = ExtResource("2_4y22m")
+
+[node name="BurpingVolcanoIce" type="Node3D" parent="." instance=ExtResource("43_0c5rj")]
+transform = Transform3D(0.35, 0, 0, 0, 0.35, 0, 0, 0, 0.35, 23.8, 0, 69)
+script = ExtResource("2_4y22m")
+
+[node name="CryingCloud" type="Node3D" parent="." instance=ExtResource("44_8wqtj")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 9, -14)
+script = ExtResource("2_4y22m")
+
+[node name="CryingHill" type="Node3D" parent="." instance=ExtResource("45_dtwuk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44, 0, -34)
+script = ExtResource("2_4y22m")
+
+[node name="FloatingIsland" type="Node3D" parent="." instance=ExtResource("46_m2apt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -52, 26, -70)
+script = ExtResource("2_4y22m")
+
+[node name="ShoeboxTunnel" type="Node3D" parent="." instance=ExtResource("47_liyta")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -50)
+script = ExtResource("2_4y22m")
+
+[node name="SleepySun" type="Node3D" parent="." instance=ExtResource("48_sda73")]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, -60, 30, -190)
+script = ExtResource("2_4y22m")
+
+[node name="SneakerHouse" type="Node3D" parent="." instance=ExtResource("49_6m1xp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, -20)
+script = ExtResource("2_4y22m")
+
+[node name="SneakerHouseMint" type="Node3D" parent="." instance=ExtResource("50_mrgg0")]
+transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 33.2, 0, 69)
+script = ExtResource("2_4y22m")
+
+[node name="SneakerHouseRed" type="Node3D" parent="." instance=ExtResource("51_s5fo0")]
+transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 42.6, 0, 69)
+script = ExtResource("2_4y22m")
+
+[node name="SneakerSnail" type="Node3D" parent="." instance=ExtResource("52_m8fyu")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0, 2)
+script = ExtResource("2_4y22m")
+
+[node name="TearPond" type="Node3D" parent="." instance=ExtResource("53_d15bq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 0, 8)
+script = ExtResource("2_4y22m")
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+mesh = SubResource("PlaneMesh_m3tnu")

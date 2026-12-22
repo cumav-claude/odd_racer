@@ -1,0 +1,10 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://crew_decor/crew_decor.gd" id="1_un4cr"]
+[ext_resource type="PackedScene" path="res://crew_decor/models/grass_tuft.glb" id="2_47k3s"]
+
+[node name="GrassTuft" type="Node3D"]
+script = ExtResource("1_un4cr")
+draw_distance = 120.0
+
+[node name="Model" type="Node3D" parent="." instance=ExtResource("2_47k3s")]

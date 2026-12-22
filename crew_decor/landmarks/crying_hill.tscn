@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://crew_decor/crew_decor.gd" id="1_oseep"]
+[ext_resource type="PackedScene" path="res://crew_decor/models/crying_hill.glb" id="2_kmwq1"]
+
+[node name="CryingHill" type="Node3D"]
+script = ExtResource("1_oseep")
+
+[node name="Model" type="Node3D" parent="." instance=ExtResource("2_kmwq1")]

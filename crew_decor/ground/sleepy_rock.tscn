@@ -1,0 +1,10 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://crew_decor/crew_decor.gd" id="1_xethe"]
+[ext_resource type="PackedScene" path="res://crew_decor/models/sleepy_rock.glb" id="2_evwn4"]
+
+[node name="SleepyRock" type="Node3D"]
+script = ExtResource("1_xethe")
+draw_distance = 120.0
+
+[node name="Model" type="Node3D" parent="." instance=ExtResource("2_evwn4")]

@@ -1,0 +1,51 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="ArrayMesh" path="res://crew_karts/effects/shapes/pow.res" id="1_pqk5x"]
+[ext_resource type="ArrayMesh" path="res://crew_karts/effects/shapes/flower.res" id="2_g74yu"]
+
+[sub_resource type="Curve" id="Curve_2b0fp"]
+_data = [Vector2(0, 0.25), 0.0, 0.0, 0, 0, Vector2(0.12, 1), 0.0, 0.0, 0, 0, Vector2(0.7, 0.9), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="Curve" id="Curve_b0x2u"]
+_data = [Vector2(0, 0.25), 0.0, 0.0, 0, 0, Vector2(0.12, 1), 0.0, 0.0, 0, 0, Vector2(0.7, 0.9), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[node name="BirdSpecial" type="Node3D"]
+
+[node name="Pow" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0, 0, 0)
+cast_shadow = 0
+emitting = false
+amount = 1
+lifetime = 0.4
+one_shot = true
+explosiveness = 0.95
+local_coords = true
+mesh = ExtResource("1_pqk5x")
+direction = Vector3(0, 1, 0)
+spread = 0.0
+gravity = Vector3(0, 0, 0)
+scale_amount_min = 3.0
+scale_amount_max = 3.0
+scale_amount_curve = SubResource("Curve_2b0fp")
+
+[node name="Flower" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 18
+one_shot = true
+explosiveness = 0.95
+mesh = ExtResource("2_g74yu")
+direction = Vector3(0, 1, 0)
+spread = 80.0
+gravity = Vector3(0, -12, 0)
+initial_velocity_min = 5.0
+initial_velocity_max = 10.0
+angular_velocity_min = -260.0
+angular_velocity_max = 260.0
+angle_min = -180.0
+angle_max = 180.0
+scale_amount_min = 0.6
+scale_amount_max = 1.2
+scale_amount_curve = SubResource("Curve_b0x2u")

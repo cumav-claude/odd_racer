@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://crew_decor/crew_decor.gd" id="1_7nyjw"]
+[ext_resource type="PackedScene" path="res://crew_decor/models/billboard_wow.glb" id="2_hcfg7"]
+
+[node name="BillboardWow" type="Node3D"]
+script = ExtResource("1_7nyjw")
+
+[node name="Model" type="Node3D" parent="." instance=ExtResource("2_hcfg7")]

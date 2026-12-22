@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://crew_items/crew_prop.gd" id="1_6f7s7"]
+[ext_resource type="PackedScene" path="res://crew_items/models/pointing_sign_left.glb" id="2_605f8"]
+
+[node name="PointingSignLeft" type="Node3D"]
+script = ExtResource("1_6f7s7")
+
+[node name="Model" type="Node3D" parent="." instance=ExtResource("2_605f8")]

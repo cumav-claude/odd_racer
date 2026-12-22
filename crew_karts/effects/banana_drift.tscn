@@ -1,0 +1,28 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="ArrayMesh" path="res://crew_karts/effects/shapes/pow.res" id="1_1nkqp"]
+
+[sub_resource type="Curve" id="Curve_6wbs6"]
+_data = [Vector2(0, 0.25), 0.0, 0.0, 0, 0, Vector2(0.12, 1), 0.0, 0.0, 0, 0, Vector2(0.7, 0.9), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[node name="BananaDrift" type="Node3D"]
+
+[node name="Pow" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 20
+lifetime = 0.5
+mesh = ExtResource("1_1nkqp")
+direction = Vector3(0, 1, -0.6)
+spread = 40.0
+gravity = Vector3(0, -8, 0)
+initial_velocity_min = 3.0
+initial_velocity_max = 6.0
+angular_velocity_min = -260.0
+angular_velocity_max = 260.0
+angle_min = -180.0
+angle_max = 180.0
+scale_amount_min = 0.4
+scale_amount_max = 0.9
+scale_amount_curve = SubResource("Curve_6wbs6")

@@ -1,0 +1,37 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://rplgwfn4m3kk"
+path="res://.godot/imported/pillow_bale_kart_paint.png-05bf7ba25e1304b2cf13088e2e5c423a.ctex"
+metadata={
+"vram_texture": false
+}
+generator_parameters={
+"md5": "ed406538b9a59a7602e28de38523faf9"
+}
+
+[deps]
+
+source_file="res://crew_decor/models/pillow_bale_kart_paint.png"
+dest_files=["res://.godot/imported/pillow_bale_kart_paint.png-05bf7ba25e1304b2cf13088e2e5c423a.ctex"]
+
+[params]
+
+compress/mode=0
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+roughness/mode=0
+roughness/src_normal=""
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=1

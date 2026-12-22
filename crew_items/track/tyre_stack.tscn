@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://crew_items/crew_prop.gd" id="1_vf8rx"]
+[ext_resource type="PackedScene" path="res://crew_items/models/tyre_stack.glb" id="2_ywntd"]
+
+[node name="TyreStack" type="Node3D"]
+script = ExtResource("1_vf8rx")
+
+[node name="Model" type="Node3D" parent="." instance=ExtResource("2_ywntd")]

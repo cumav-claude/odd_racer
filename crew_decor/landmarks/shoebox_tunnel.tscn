@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://crew_decor/crew_decor.gd" id="1_ev72b"]
+[ext_resource type="PackedScene" path="res://crew_decor/models/shoebox_tunnel.glb" id="2_qdxqd"]
+
+[node name="ShoeboxTunnel" type="Node3D"]
+script = ExtResource("1_ev72b")
+
+[node name="Model" type="Node3D" parent="." instance=ExtResource("2_qdxqd")]

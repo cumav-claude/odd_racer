@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://crew_decor/crew_decor.gd" id="1_db6pm"]
+[ext_resource type="PackedScene" path="res://crew_decor/models/burping_volcano_ice.glb" id="2_o5ydx"]
+
+[node name="BurpingVolcanoIce" type="Node3D"]
+script = ExtResource("1_db6pm")
+
+[node name="Model" type="Node3D" parent="." instance=ExtResource("2_o5ydx")]

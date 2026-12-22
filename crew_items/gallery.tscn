@@ -1,0 +1,190 @@
+[gd_scene load_steps=36 format=3]
+
+[ext_resource type="PackedScene" path="res://crew_items/items/item_box.tscn" id="1_6b6ca"]
+[ext_resource type="Script" path="res://crew_items/crew_prop.gd" id="2_5m4o0"]
+[ext_resource type="PackedScene" path="res://crew_items/items/daisy_coin.tscn" id="3_qodhc"]
+[ext_resource type="PackedScene" path="res://crew_items/items/banana_peel.tscn" id="4_fwjyh"]
+[ext_resource type="PackedScene" path="res://crew_items/items/tear_balloon.tscn" id="5_03rqq"]
+[ext_resource type="PackedScene" path="res://crew_items/items/boomerang_phone.tscn" id="6_aj8p4"]
+[ext_resource type="PackedScene" path="res://crew_items/items/homing_glove.tscn" id="7_n2be0"]
+[ext_resource type="PackedScene" path="res://crew_items/items/stinky_sock.tscn" id="8_r3cug"]
+[ext_resource type="PackedScene" path="res://crew_items/items/party_horn.tscn" id="9_2j00o"]
+[ext_resource type="PackedScene" path="res://crew_items/items/rocket_sneaker.tscn" id="10_ks3fv"]
+[ext_resource type="PackedScene" path="res://crew_items/items/beanie_shield.tscn" id="11_j15nw"]
+[ext_resource type="PackedScene" path="res://crew_items/items/angry_duck.tscn" id="12_xywab"]
+[ext_resource type="PackedScene" path="res://crew_items/items/onion_bomb.tscn" id="13_rhoqs"]
+[ext_resource type="PackedScene" path="res://crew_items/track/grumpy_cone.tscn" id="14_ixkbj"]
+[ext_resource type="PackedScene" path="res://crew_items/track/tyre_stack.tscn" id="15_1t3gp"]
+[ext_resource type="PackedScene" path="res://crew_items/track/pointing_sign.tscn" id="16_qe684"]
+[ext_resource type="PackedScene" path="res://crew_items/track/pointing_sign_left.tscn" id="17_820s6"]
+[ext_resource type="PackedScene" path="res://crew_items/track/finish_flag.tscn" id="18_ypfn1"]
+[ext_resource type="PackedScene" path="res://crew_items/track/trophy.tscn" id="19_aes8t"]
+[ext_resource type="PackedScene" path="res://crew_items/track/start_lights.tscn" id="20_olnjc"]
+[ext_resource type="PackedScene" path="res://crew_items/track/tongue_boost_pad.tscn" id="21_8ov11"]
+[ext_resource type="PackedScene" path="res://crew_items/track/flipflop_ramp.tscn" id="22_tl6r7"]
+[ext_resource type="PackedScene" path="res://crew_items/track/podium.tscn" id="23_m57f0"]
+[ext_resource type="PackedScene" path="res://crew_items/track/start_arch.tscn" id="24_tr3fh"]
+[ext_resource type="PackedScene" path="res://crew_items/scenery/daisy.tscn" id="25_fxaqp"]
+[ext_resource type="PackedScene" path="res://crew_items/scenery/banana_palm.tscn" id="26_sjf1a"]
+[ext_resource type="PackedScene" path="res://crew_items/scenery/bush_purple.tscn" id="27_kvefl"]
+[ext_resource type="PackedScene" path="res://crew_items/scenery/bush_mint.tscn" id="28_ook1f"]
+[ext_resource type="PackedScene" path="res://crew_items/scenery/bush_pink.tscn" id="29_41m2w"]
+[ext_resource type="PackedScene" path="res://crew_items/scenery/giant_shoebox.tscn" id="30_88ieq"]
+[ext_resource type="PackedScene" path="res://crew_items/scenery/sleepy_beanie_hill.tscn" id="31_7aucx"]
+[ext_resource type="PackedScene" path="res://crew_items/scenery/cloud.tscn" id="32_ppdh2"]
+
+[sub_resource type="Environment" id="Environment_ekxfa"]
+background_mode = 1
+background_color = Color(1, 0.811765, 0.301961, 1)
+ambient_light_source = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bhpum"]
+albedo_color = Color(0.498039, 0.819608, 0.658824, 1)
+metallic_specular = 0.0
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_nbqkf"]
+material = SubResource("StandardMaterial3D_bhpum")
+size = Vector2(300, 300)
+
+[node name="Gallery" type="Node3D"]
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.848048, 0.393807, -0.354585, 0, 0.669131, 0.743145, 0.529919, -0.630223, 0.567455, 0, 0, 0)
+shadow_enabled = true
+shadow_opacity = 0.55
+directional_shadow_max_distance = 160.0
+
+[node name="Sky" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_ekxfa")
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.91706, 0.398749, 0, -0.398749, 0.91706, 0, 19, 46)
+fov = 34.0
+far = 400.0
+
+[node name="ItemBox" type="Node3D" parent="." instance=ExtResource("1_6b6ca")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.4, 0, 19)
+script = ExtResource("2_5m4o0")
+
+[node name="DaisyCoin" type="Node3D" parent="." instance=ExtResource("3_qodhc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.6, 0, 19)
+script = ExtResource("2_5m4o0")
+
+[node name="BananaPeel" type="Node3D" parent="." instance=ExtResource("4_fwjyh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.8, 0, 19)
+script = ExtResource("2_5m4o0")
+
+[node name="TearBalloon" type="Node3D" parent="." instance=ExtResource("5_03rqq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, 19)
+script = ExtResource("2_5m4o0")
+
+[node name="BoomerangPhone" type="Node3D" parent="." instance=ExtResource("6_aj8p4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0, 19)
+script = ExtResource("2_5m4o0")
+
+[node name="HomingGlove" type="Node3D" parent="." instance=ExtResource("7_n2be0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0, 19)
+script = ExtResource("2_5m4o0")
+
+[node name="StinkySock" type="Node3D" parent="." instance=ExtResource("8_r3cug")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0, 19)
+script = ExtResource("2_5m4o0")
+
+[node name="PartyHorn" type="Node3D" parent="." instance=ExtResource("9_2j00o")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0, 19)
+script = ExtResource("2_5m4o0")
+
+[node name="RocketSneaker" type="Node3D" parent="." instance=ExtResource("10_ks3fv")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 19)
+script = ExtResource("2_5m4o0")
+
+[node name="BeanieShield" type="Node3D" parent="." instance=ExtResource("11_j15nw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.8, 0, 19)
+script = ExtResource("2_5m4o0")
+
+[node name="AngryDuck" type="Node3D" parent="." instance=ExtResource("12_xywab")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.6, 0, 19)
+script = ExtResource("2_5m4o0")
+
+[node name="OnionBomb" type="Node3D" parent="." instance=ExtResource("13_rhoqs")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.4, 0, 19)
+script = ExtResource("2_5m4o0")
+
+[node name="GrumpyCone" type="Node3D" parent="." instance=ExtResource("14_ixkbj")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, 7)
+script = ExtResource("2_5m4o0")
+
+[node name="TyreStack" type="Node3D" parent="." instance=ExtResource("15_1t3gp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, 7)
+script = ExtResource("2_5m4o0")
+
+[node name="PointingSign" type="Node3D" parent="." instance=ExtResource("16_qe684")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 7)
+script = ExtResource("2_5m4o0")
+
+[node name="PointingSignLeft" type="Node3D" parent="." instance=ExtResource("17_820s6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 7)
+script = ExtResource("2_5m4o0")
+
+[node name="FinishFlag" type="Node3D" parent="." instance=ExtResource("18_ypfn1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 7)
+script = ExtResource("2_5m4o0")
+
+[node name="Trophy" type="Node3D" parent="." instance=ExtResource("19_aes8t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 7)
+script = ExtResource("2_5m4o0")
+
+[node name="StartLights" type="Node3D" parent="." instance=ExtResource("20_olnjc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, 5)
+script = ExtResource("2_5m4o0")
+
+[node name="TongueBoostPad" type="Node3D" parent="." instance=ExtResource("21_8ov11")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.8, 0, 9)
+script = ExtResource("2_5m4o0")
+
+[node name="FlipflopRamp" type="Node3D" parent="." instance=ExtResource("22_tl6r7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.5, 0, 2)
+script = ExtResource("2_5m4o0")
+
+[node name="Podium" type="Node3D" parent="." instance=ExtResource("23_m57f0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4)
+script = ExtResource("2_5m4o0")
+
+[node name="StartArch" type="Node3D" parent="." instance=ExtResource("24_tr3fh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -14)
+script = ExtResource("2_5m4o0")
+
+[node name="Daisy" type="Node3D" parent="." instance=ExtResource("25_fxaqp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0, -3)
+script = ExtResource("2_5m4o0")
+
+[node name="BananaPalm" type="Node3D" parent="." instance=ExtResource("26_sjf1a")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 0, -5)
+script = ExtResource("2_5m4o0")
+
+[node name="BushPurple" type="Node3D" parent="." instance=ExtResource("27_kvefl")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0, -11)
+script = ExtResource("2_5m4o0")
+
+[node name="BushMint" type="Node3D" parent="." instance=ExtResource("28_ook1f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -9)
+script = ExtResource("2_5m4o0")
+
+[node name="BushPink" type="Node3D" parent="." instance=ExtResource("29_41m2w")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -11)
+script = ExtResource("2_5m4o0")
+
+[node name="GiantShoebox" type="Node3D" parent="." instance=ExtResource("30_88ieq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 0, -16)
+script = ExtResource("2_5m4o0")
+
+[node name="SleepyBeanieHill" type="Node3D" parent="." instance=ExtResource("31_7aucx")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, 0, -20)
+script = ExtResource("2_5m4o0")
+
+[node name="Cloud" type="Node3D" parent="." instance=ExtResource("32_ppdh2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 15, -45)
+script = ExtResource("2_5m4o0")
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+mesh = SubResource("PlaneMesh_nbqkf")

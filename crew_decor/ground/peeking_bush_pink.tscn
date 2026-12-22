@@ -1,0 +1,10 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://crew_decor/crew_decor.gd" id="1_ughox"]
+[ext_resource type="PackedScene" path="res://crew_decor/models/peeking_bush_pink.glb" id="2_3jj2k"]
+
+[node name="PeekingBushPink" type="Node3D"]
+script = ExtResource("1_ughox")
+draw_distance = 120.0
+
+[node name="Model" type="Node3D" parent="." instance=ExtResource("2_3jj2k")]

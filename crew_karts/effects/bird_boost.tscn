@@ -1,0 +1,51 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="ArrayMesh" path="res://crew_karts/effects/shapes/feather.res" id="1_jg2nf"]
+[ext_resource type="ArrayMesh" path="res://crew_karts/effects/shapes/flower.res" id="2_21isv"]
+
+[sub_resource type="Curve" id="Curve_fdy51"]
+_data = [Vector2(0, 0.25), 0.0, 0.0, 0, 0, Vector2(0.12, 1), 0.0, 0.0, 0, 0, Vector2(0.7, 0.9), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="Curve" id="Curve_78psf"]
+_data = [Vector2(0, 0.25), 0.0, 0.0, 0, 0, Vector2(0.12, 1), 0.0, 0.0, 0, 0, Vector2(0.7, 0.9), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[node name="BirdBoost" type="Node3D"]
+
+[node name="Feather" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 30
+mesh = ExtResource("1_jg2nf")
+direction = Vector3(0, 0.5, -1)
+spread = 28.0
+gravity = Vector3(0, -2, 0)
+initial_velocity_min = 6.0
+initial_velocity_max = 13.0
+angular_velocity_min = -260.0
+angular_velocity_max = 260.0
+angle_min = -180.0
+angle_max = 180.0
+scale_amount_min = 0.9
+scale_amount_max = 1.8
+scale_amount_curve = SubResource("Curve_fdy51")
+
+[node name="Flower" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 14
+lifetime = 0.8
+mesh = ExtResource("2_21isv")
+direction = Vector3(0, 0.5, -1)
+spread = 25.0
+gravity = Vector3(0, -4, 0)
+initial_velocity_min = 6.0
+initial_velocity_max = 12.0
+angular_velocity_min = -260.0
+angular_velocity_max = 260.0
+angle_min = -180.0
+angle_max = 180.0
+scale_amount_min = 0.4
+scale_amount_max = 0.7
+scale_amount_curve = SubResource("Curve_78psf")

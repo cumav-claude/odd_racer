@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://crew_decor/crew_decor.gd" id="1_4voii"]
+[ext_resource type="PackedScene" path="res://crew_decor/models/lollipop_tree_lemon.glb" id="2_dcnhf"]
+
+[node name="LollipopTreeLemon" type="Node3D"]
+script = ExtResource("1_4voii")
+
+[node name="Model" type="Node3D" parent="." instance=ExtResource("2_dcnhf")]

@@ -1,0 +1,10 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://crew_decor/crew_decor.gd" id="1_gobtf"]
+[ext_resource type="PackedScene" path="res://crew_decor/models/pebbles.glb" id="2_up4xn"]
+
+[node name="Pebbles" type="Node3D"]
+script = ExtResource("1_gobtf")
+draw_distance = 120.0
+
+[node name="Model" type="Node3D" parent="." instance=ExtResource("2_up4xn")]

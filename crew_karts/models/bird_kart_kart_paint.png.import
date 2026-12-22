@@ -1,0 +1,37 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://pdncog1iig1c"
+path="res://.godot/imported/bird_kart_kart_paint.png-29518bfa7ac859c41e63a30c9c9bcb1f.ctex"
+metadata={
+"vram_texture": false
+}
+generator_parameters={
+"md5": "891e7ea33e6d13caf681f0517e56daf5"
+}
+
+[deps]
+
+source_file="res://crew_karts/models/bird_kart_kart_paint.png"
+dest_files=["res://.godot/imported/bird_kart_kart_paint.png-29518bfa7ac859c41e63a30c9c9bcb1f.ctex"]
+
+[params]
+
+compress/mode=0
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+roughness/mode=0
+roughness/src_normal=""
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=1

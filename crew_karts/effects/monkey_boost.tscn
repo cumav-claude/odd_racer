@@ -1,0 +1,28 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="ArrayMesh" path="res://crew_karts/effects/shapes/drop.res" id="1_b8cvp"]
+
+[sub_resource type="Curve" id="Curve_er0ej"]
+_data = [Vector2(0, 0.25), 0.0, 0.0, 0, 0, Vector2(0.12, 1), 0.0, 0.0, 0, 0, Vector2(0.7, 0.9), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[node name="MonkeyBoost" type="Node3D"]
+
+[node name="Drop" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 70
+lifetime = 0.7
+mesh = ExtResource("1_b8cvp")
+direction = Vector3(0, 0.25, -1)
+spread = 10.0
+gravity = Vector3(0, -12, 0)
+initial_velocity_min = 13.0
+initial_velocity_max = 20.0
+angular_velocity_min = -260.0
+angular_velocity_max = 260.0
+angle_min = -180.0
+angle_max = 180.0
+scale_amount_min = 0.9
+scale_amount_max = 1.9
+scale_amount_curve = SubResource("Curve_er0ej")

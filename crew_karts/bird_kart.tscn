@@ -1,0 +1,33 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://crew_karts/crew_kart.gd" id="1_wuw3g"]
+[ext_resource type="PackedScene" path="res://crew_karts/models/bird_kart.glb" id="2_q4ulu"]
+[ext_resource type="PackedScene" path="res://crew_karts/effects/bird_drift.tscn" id="3_8ktnl"]
+[ext_resource type="PackedScene" path="res://crew_karts/effects/bird_boost.tscn" id="4_5ga53"]
+[ext_resource type="PackedScene" path="res://crew_karts/effects/bird_special.tscn" id="5_cvv8e"]
+
+[node name="BirdKart" type="Node3D"]
+script = ExtResource("1_wuw3g")
+
+[node name="Model" type="Node3D" parent="." instance=ExtResource("2_q4ulu")]
+
+[node name="DriftFx" type="Node3D" parent="."]
+
+[node name="Drift1" type="Node3D" parent="DriftFx" instance=ExtResource("3_8ktnl")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0.15, -1.6)
+
+[node name="Drift2" type="Node3D" parent="DriftFx" instance=ExtResource("3_8ktnl")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 0.15, -1.6)
+
+[node name="BoostFx" type="Node3D" parent="."]
+
+[node name="Boost1" type="Node3D" parent="BoostFx" instance=ExtResource("4_5ga53")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 1, -2.55)
+
+[node name="Boost2" type="Node3D" parent="BoostFx" instance=ExtResource("4_5ga53")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 1, -2.55)
+
+[node name="SpecialFx" type="Node3D" parent="."]
+
+[node name="Special1" type="Node3D" parent="SpecialFx" instance=ExtResource("5_cvv8e")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 2.5, 4.9)

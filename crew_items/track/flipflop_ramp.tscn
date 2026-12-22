@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://crew_items/crew_prop.gd" id="1_vxqgp"]
+[ext_resource type="PackedScene" path="res://crew_items/models/flipflop_ramp.glb" id="2_1l0ve"]
+
+[node name="FlipflopRamp" type="Node3D"]
+script = ExtResource("1_vxqgp")
+
+[node name="Model" type="Node3D" parent="." instance=ExtResource("2_1l0ve")]
