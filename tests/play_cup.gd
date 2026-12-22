@@ -57,6 +57,7 @@ func _initialize() -> void:
 	quit(log_lines.size())
 
 func race_with_keys(race: Node, try_pause: bool) -> void:
+	race.track.laps = 1 # enough to see the whole flow, and three times faster
 	var me = race.player
 	check(me.brain == null, "a person is driving")
 	# the brain decides, but its wishes go through the keyboard
