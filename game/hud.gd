@@ -48,6 +48,10 @@ func _ready() -> void:
 	touch.hud = self
 	_root.add_child(touch)
 	touch.visible = DisplayServer.is_touchscreen_available()
+	if touch.visible: # make room for the thumb buttons
+		var m: Control = _meter.get_parent()
+		m.offset_left -= 170
+		m.offset_right -= 170
 	_hud_visible(false)
 
 func _pin(c: Control, ax: float, ay: float, offset: Vector2, size: Vector2) -> Control:
