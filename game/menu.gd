@@ -88,26 +88,27 @@ func _scene() -> void:
 	cam.make_current()
 	cam.look_at_from_position(_cam_from, _cam_to)
 
-func _kart(d: int, at: Vector3, yaw := 0.0, size := 1.0) -> CrewKart:
+func _kart(d: int, at: Vector3, yaw := 0.0, size := 1.0, person := false) -> CrewKart:
 	var k := make_kart(d)
 	k.position = at
 	k.rotation.y = yaw
 	k.scale = Vector3.ONE * size
 	stage.add_child(k)
-	paint(k, d)
+	paint(k, d, person)
 	karts.append(k)
 	return k
 
 static func make_kart(d: int) -> CrewKart:
 	return (load(Game.DRIVERS[d].scene) as PackedScene).instantiate()
 
-static func paint(k: CrewKart, d: int) -> void:
-	if Game.DRIVERS[d].paint == "":
+static func paint(k: CrewKart, d: int, person := false) -> void:
+	var file := Game.paint_of(d, person)
+	if file == "":
 		return
 	for m in k._toon:
 		var t: Texture2D = m.get_shader_parameter("tex")
 		if t and t.resource_path.contains("kart_kart_paint"):
-			m.set_shader_parameter("tex", load(Game.DRIVERS[d].paint))
+			m.set_shader_parameter("tex", load(file))
 
 func _clear_stage() -> void:
 	for c in stage.get_children():
@@ -227,7 +228,7 @@ func _choose(mode: Game.Mode) -> void:
 	var show := func(d: int) -> void:
 		_pick = d
 		_clear_stage()
-		_kart(d, Vector3(0, 0, 0), 0.5)
+		_kart(d, Vector3(0, 0, 0), 0.5, 1.0, true)
 		for c in v.get_children():
 			c.queue_free()
 		var f: Dictionary = Game.DRIVERS[d]
@@ -278,18 +279,28 @@ func _choose(mode: Game.Mode) -> void:
 	bot.offset_left = 46
 	bot.offset_bottom = -30
 	_page.add_child(bot)
+	bot.add_theme_constant_override("separation", 16)
 	bot.add_child(UI.button("Back", _title, UI.PAPER, 26))
+	if Game.all_gold():
+		var gold := UI.button("Golden kart: %s" % ("on" if Game.gold_paint else "off"), func() -> void: pass, UI.YELLOW, 26)
+		gold.pressed.connect(func() -> void:
+			Game.gold_paint = not Game.gold_paint
+			gold.text = "Golden kart: %s" % ("on" if Game.gold_paint else "off")
+			show.call(_pick))
+		bot.add_child(gold)
+	else:
+		bot.add_child(UI.label("Golden trophies found: %d/%d. Find them all for a golden kart!" % [Game.gold_count(), Game.TRACKS.size() * Game.GOLDS_PER_TRACK], 22))
 	buttons[_pick].grab_focus()
 
 func _races() -> void:
 	var mode := Game.mode
 	_new_page(func() -> void: _choose(mode))
 	_clear_stage()
-	_kart(Game.driver, Vector3(0, 0, 0), 0.5)
+	_kart(Game.driver, Vector3(0, 0, 0), 0.5, 1.0, true)
 	_cam_goal = Vector3(0, 4.6, 20)
 	_look_goal = Vector3(0, 1.0, 0)
 	var top := _column(0.5, 0, 1100, Vector2(0, 14))
-	top.add_child(UI.label({Game.Mode.CUP: "Sock Cup: three races", Game.Mode.SINGLE: "Where to?", Game.Mode.TIME: "Race the clock"}[mode], 58, UI.YELLOW))
+	top.add_child(UI.label({Game.Mode.CUP: "Sock Cup: %d races" % Game.TRACKS.size(), Game.Mode.SINGLE: "Where to?", Game.Mode.TIME: "Race the clock"}[mode], 58, UI.YELLOW))
 	if mode != Game.Mode.TIME:
 		var lv := HBoxContainer.new()
 		lv.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -313,22 +324,22 @@ func _races() -> void:
 	row.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	row.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	row.offset_bottom = -110
-	row.add_theme_constant_override("separation", 24)
+	row.add_theme_constant_override("separation", 16)
 	_page.add_child(row)
-	var colors := [UI.MINT, Color("ff9d6b"), Color("b8dcff")]
+	var colors := [UI.MINT, Color("ff9d6b"), Color("b8dcff"), Color("d9a8ff")]
 	var first: Button
-	for i in 3:
+	for i in Game.TRACKS.size():
 		var t: String = Game.TRACKS[i].get_file().get_basename()
 		var best := "Best lap %s" % Game.time_text(Game.records[t]) if Game.records.has(t) else "No record yet"
-		var text := "%s\n%s" % [t.capitalize(), best]
+		var text := "%s\n%s\nTrophies %d/%d" % [t.capitalize(), best, Game.golds.get(t, []).size(), Game.GOLDS_PER_TRACK]
 		if mode == Game.Mode.CUP:
 			var p := UI.panel(colors[i])
-			p.add_child(UI.label("%d. %s" % [i + 1, text], 25, UI.INK, false))
+			p.add_child(UI.label("%d. %s" % [i + 1, text], 23, UI.INK, false))
 			row.add_child(p)
 		else:
 			var b := UI.button(text, func() -> void:
 				Game.track = i
-				Game.goto("res://game/race.tscn"), colors[i], 28)
+				Game.goto("res://game/race.tscn"), colors[i], 25)
 			row.add_child(b)
 			if i == Game.track:
 				first = b
@@ -369,7 +380,7 @@ func _help() -> void:
 			var l := UI.label(r[i], 21, UI.INK if r[0] != "" else UI.RED, false)
 			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 			keys.add_child(l)
-	v.add_child(UI.label("Hold drift through a corner. Blue, orange, pink sparks: let go for a bigger boost.\nPress drift in the air for a stunt. Press gas on the last beat of the countdown.", 20, UI.INK, false))
+	v.add_child(UI.label("Hold drift through a corner. Blue, orange, pink sparks: let go for a bigger boost.\nPress drift in the air for stunts, steer for a roll. Fly through hoops. Look for golden trophies! Press gas on the last beat of the countdown.", 20, UI.INK, false))
 	var items := GridContainer.new()
 	items.columns = 4
 	items.add_theme_constant_override("h_separation", 16)
@@ -424,7 +435,7 @@ func _podium() -> void:
 	stage.add_child(pod)
 	var at := [Vector3(-0.0, 2.8, 0), Vector3(6.0, 1.98, 0), Vector3(-6.0, 1.45, 0)]
 	for i in 3:
-		var k := _kart(Game.cup_order[i], at[i], [0.0, -0.25, 0.25][i], 0.85)
+		var k := _kart(Game.cup_order[i], at[i], [0.0, -0.25, 0.25][i], 0.85, Game.cup_order[i] == Game.driver)
 		k.win()
 	var cup: Node3D = load("res://crew_items/track/trophy.tscn").instantiate()
 	cup.position = Vector3(0, 0, 7)

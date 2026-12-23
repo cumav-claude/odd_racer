@@ -1,0 +1,122 @@
+[gd_scene load_steps=21 format=3]
+
+[ext_resource type="Script" path="res://game/track.gd" id="r1"]
+[ext_resource type="PackedScene" path="res://crew_decor/plants/lollipop_tree.tscn" id="r2"]
+[ext_resource type="PackedScene" path="res://crew_decor/plants/lollipop_tree_lemon.tscn" id="r3"]
+[ext_resource type="PackedScene" path="res://crew_decor/plants/snail_shell_tree.tscn" id="r4"]
+[ext_resource type="PackedScene" path="res://crew_decor/plants/beanie_tree_red.tscn" id="r5"]
+[ext_resource type="PackedScene" path="res://crew_decor/ground/mushroom_gang_blue.tscn" id="r6"]
+[ext_resource type="PackedScene" path="res://crew_decor/ground/peeking_bush_pink.tscn" id="r7"]
+[ext_resource type="PackedScene" path="res://crew_decor/ground/flower_patch.tscn" id="r8"]
+[ext_resource type="PackedScene" path="res://crew_decor/ground/mushroom_gang.tscn" id="r9"]
+[ext_resource type="PackedScene" path="res://crew_decor/landmarks/beanie_balloon.tscn" id="r10"]
+[ext_resource type="PackedScene" path="res://crew_decor/landmarks/beanie_balloon_pink.tscn" id="r11"]
+[ext_resource type="PackedScene" path="res://crew_decor/landmarks/beanie_balloon_red.tscn" id="r12"]
+[ext_resource type="PackedScene" path="res://crew_decor/landmarks/floating_island.tscn" id="r13"]
+[ext_resource type="PackedScene" path="res://crew_decor/landmarks/crying_cloud.tscn" id="r14"]
+[ext_resource type="PackedScene" path="res://crew_decor/landmarks/sneaker_snail.tscn" id="r15"]
+[ext_resource type="PackedScene" path="res://crew_decor/landmarks/burping_volcano.tscn" id="r16"]
+[ext_resource type="PackedScene" path="res://crew_decor/landmarks/sleepy_sun.tscn" id="r17"]
+[ext_resource type="PackedScene" path="res://crew_decor/landmarks/crying_hill.tscn" id="r18"]
+[ext_resource type="PackedScene" path="res://crew_items/items/angry_duck.tscn" id="r19"]
+
+[sub_resource type="Curve3D" id="road"]
+closed = true
+bake_interval = 1.0
+_data = {
+"points": PackedVector3Array(-28.333, -0.000, -0.000, 28.333, 0.000, 0.000, 0.000, 0.000, 0.000, -28.333, -0.000, -0.000, 28.333, 0.000, 0.000, 85.000, 0.000, 0.000, -26.667, -0.483, 4.167, 26.667, 0.483, -4.167, 170.000, 0.000, 0.000, -19.167, -1.450, 15.833, 19.167, 1.450, -15.833, 245.000, 2.900, -25.000, -2.833, -2.417, 25.000, 2.833, 2.417, -25.000, 285.000, 8.700, -95.000, 15.833, -2.658, 20.000, -15.833, 2.658, -20.000, 262.000, 17.400, -175.000, 25.333, -1.933, 4.167, -25.333, 1.933, -4.167, 190.000, 24.650, -215.000, 21.667, -0.967, -12.500, -21.667, 0.967, 12.500, 110.000, 29.000, -200.000, 8.000, -0.242, -23.333, -8.000, 0.242, 23.333, 60.000, 30.450, -140.000, -0.333, 0.242, -26.667, 0.333, -0.242, 26.667, 62.000, 30.450, -60.000, 2.000, 0.725, -25.833, -2.000, -0.725, 25.833, 62.000, 29.000, 20.000, 11.167, 0.967, -21.667, -11.167, -0.967, 21.667, 50.000, 26.100, 95.000, 22.500, 1.208, -9.167, -22.500, -1.208, 9.167, -5.000, 23.200, 150.000, 22.500, 1.208, 9.167, -22.500, -1.208, -9.167, -85.000, 18.850, 150.000, 21.667, 0.967, 5.000, -21.667, -0.967, -5.000, -140.000, 15.950, 95.000, 25.000, 1.208, 1.667, -25.000, -1.208, -1.667, -215.000, 13.050, 120.000, 14.167, 1.450, 19.167, -14.167, -1.450, -19.167, -290.000, 8.700, 85.000, -8.333, 1.208, 20.833, 8.333, -1.208, -20.833, -300.000, 4.350, 5.000, -22.500, 0.725, 2.500, 22.500, -0.725, -2.500, -240.000, 1.450, -40.000, -25.833, 0.242, -6.667, 25.833, -0.242, 6.667, -165.000, 0.000, -10.000, -27.500, -0.000, -1.667, 27.500, 0.000, 1.667, -85.000, 0.000, 0.000),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 21
+
+[node name="MidnightCarnival" type="Node3D"]
+script = ExtResource("r1")
+title = "Midnight Carnival"
+tagline = "Way past everyone's bedtime"
+music = "music_carnival"
+half_width = 11
+grip = 1
+sky_top = Color(0.0784, 0.0627, 0.2275, 1)
+sky_low = Color(0.5412, 0.2275, 0.6039, 1)
+cloud = Color(0.2902, 0.1843, 0.4784, 1)
+ground_a = Color(0.1843, 0.4353, 0.5255, 1)
+ground_b = Color(0.1608, 0.3765, 0.4784, 1)
+road = Color(0.1725, 0.1412, 0.3451, 1)
+kerb_a = Color(1.0000, 0.3098, 0.8157, 1)
+kerb_b = Color(0.4353, 0.9569, 1.0000, 1)
+rock_a = Color(0.4157, 0.2471, 0.6588, 1)
+rock_b = Color(0.3294, 0.1882, 0.5490, 1)
+cave_a = Color(1.0000, 0.3098, 0.8157, 1)
+cave_b = Color(0.4353, 0.9569, 1.0000, 1)
+water_a = Color(0.2275, 0.1843, 0.6902, 1)
+water_b = Color(1.0000, 0.5451, 0.9020, 1)
+sunlight = Color(0.7686, 0.7843, 1.0000, 1)
+hill_height = 14
+meadow_count = 1500
+forest = Array[PackedScene]([ExtResource("r2"), ExtResource("r3"), ExtResource("r4"), ExtResource("r5")])
+forest_count = 50
+small_decor = Array[PackedScene]([ExtResource("r6"), ExtResource("r7"), ExtResource("r8"), ExtResource("r9")])
+small_count = 60
+item_rows = PackedFloat32Array(0.0796702, 0.1748, 0.359501, 0.499268, 0.638089, 0.761929, 0.878353)
+boost_pads = PackedVector2Array(0.113509, 0, 0.311965, 0, 0.485531, -5, 0.837945, 4)
+ramps = PackedVector2Array(0.534528, -5, 0.534528, 5, 0.898661, 0)
+tunnels = PackedFloat32Array()
+snail_crossings = PackedFloat32Array()
+lob_zone = Vector2(0, 0)
+caves = PackedVector2Array(0.223884, 0.316995)
+cave_kind = 3
+bridges = PackedVector2Array(0.395409, 0.517036)
+canyons = PackedVector2Array(0.727062, 0.801738)
+water_flow = 1.2
+lakes = PackedVector3Array(-62, 46, 72)
+punchers = PackedVector2Array(0.164757, 1, 0.19761, -1, 0.748039, 1, 0.770997, -1)
+roll_zone = Vector2(0.571768, 0.703354)
+roller = "coin"
+pins = PackedFloat32Array(0.34101, 0.818886)
+golds = PackedVector3Array(0.268067, 0.5, 9.5, 0.553171, 4.2, 5, 0.712459, 0.5, -15)
+stars = 1
+fireworks = true
+views = Vector2(0.424812, 0.145749)
+buntings = PackedFloat32Array(0.0796702, 0.118323, 0.818886, 0.847342, 0.873364)
+avenues = Array[Dictionary]([{"from": 0.05951905818982952, "to": 0.14137543360362778, "scenes": ["crew_items/track/trophy", "crew_decor/trackside/balloon_bunch"], "gap": 14, "off": 1, "size": 2.6, "sides": 0, "face": false}, {"from": 0.14574875463585046, "to": 0.21863726643567644, "scenes": ["crew_decor/plants/lollipop_tree", "crew_decor/plants/lollipop_tree_lemon", "crew_decor/plants/lollipop_tree_blue"], "gap": 11, "off": 1, "size": 2.8, "sides": 0, "face": false}, {"from": 0.32697636988877415, "to": 0.3873921738067459, "scenes": ["crew_decor/trackside/tube_man", "crew_decor/trackside/loud_speaker", "crew_decor/trackside/tube_man_blue"], "gap": 12, "off": 3, "size": 1.9, "sides": 0, "face": false}, {"from": 0.5629512299987404, "to": 0.7080154222940201, "scenes": ["crew_decor/trackside/balloon_bunch", "crew_items/scenery/daisy", "crew_decor/trackside/tube_man"], "gap": 12, "off": 1, "size": 2.2, "sides": 0, "face": false}, {"from": 0.5717682199036643, "to": 0.7033535633231129, "scenes": ["crew_decor/ground/mushroom_gang", "crew_decor/ground/mushroom_gang_blue"], "gap": 17, "off": 10, "size": 3.6, "sides": 0, "face": false}, {"from": 0.8055679937202589, "to": 0.893709786417098, "scenes": ["crew_decor/landmarks/sneaker_house", "crew_decor/landmarks/sneaker_house_red", "crew_decor/landmarks/sneaker_house_mint"], "gap": 17, "off": 9.5, "size": 1.3, "sides": 0, "face": true}, {"from": 0.8055679937202589, "to": 0.893709786417098, "scenes": ["crew_decor/trackside/eye_lamp"], "gap": 17, "off": 1, "size": 1.6, "sides": 0, "face": true}])
+
+[node name="Road" type="Path3D" parent="."]
+curve = SubResource("road")
+
+[node name="Landmarks" type="Node3D" parent="."]
+
+[node name="BeanieBalloon1" parent="Landmarks" instance=ExtResource("r10")]
+transform = Transform3D(-1.1278, 0, -1.6517, 0, 2.0000, 0, 1.6517, 0, -1.1278, 299.17, 16.00, -26.13)
+
+[node name="BeanieBalloonPink2" parent="Landmarks" instance=ExtResource("r11")]
+transform = Transform3D(0.0684, 0, -2.1989, 0, 2.2000, 0, 2.1989, 0, 0.0684, 95.96, 26.00, -62.39)
+
+[node name="BeanieBalloonRed3" parent="Landmarks" instance=ExtResource("r12")]
+transform = Transform3D(1.8434, 0, -0.7758, 0, 2.0000, 0, 0.7758, 0, 1.8434, -70.20, 18.00, 117.15)
+
+[node name="FloatingIsland4" parent="Landmarks" instance=ExtResource("r13")]
+transform = Transform3D(-1.3178, 0, -1.7616, 0, 2.2000, 0, 1.7616, 0, -1.3178, 123.65, 34.00, -132.73)
+
+[node name="FloatingIsland5" parent="Landmarks" instance=ExtResource("r13")]
+transform = Transform3D(-1.3289, 0, -1.2141, 0, 1.8000, 0, 1.2141, 0, -1.3289, -245.60, 34.00, 22.33)
+
+[node name="CryingCloud6" parent="Landmarks" instance=ExtResource("r14")]
+transform = Transform3D(0.1595, 0, 2.3947, 0, 2.4000, 0, -2.3947, 0, 0.1595, 26.18, 44.00, 16.25)
+
+[node name="SneakerSnail7" parent="Landmarks" instance=ExtResource("r15")]
+transform = Transform3D(-3.4000, 0, 0.0118, 0, 3.4000, 0, -0.0118, 0, -3.4000, 83.82, 0.00, 58.00)
+
+[node name="BurpingVolcano8" parent="Landmarks" instance=ExtResource("r16")]
+transform = Transform3D(-2.3860, 0, -0.2585, 0, 2.4000, 0, 0.2585, 0, -2.3860, -232.54, 0.00, 34.64)
+
+[node name="SleepySun99" parent="Landmarks" instance=ExtResource("r17")]
+transform = Transform3D(-1.4202, 0, -0.6455, 0, 1.5600, 0, 0.6455, 0, -1.4202, 243.75, 120.00, 515.89)
+
+[node name="CryingHill50" parent="Landmarks" instance=ExtResource("r18")]
+transform = Transform3D(1.0000, 0, 1.7321, 0, 2.0000, 0, -1.7321, 0, 1.0000, 190.00, 0.00, -100.00)
+
+[node name="Duck0" parent="Landmarks" instance=ExtResource("r19")]
+transform = Transform3D(10, 0, 0, 0, 10, 0, 0, 0, 10, -62, -0.6, 75)
+
+[node name="Duck1" parent="Landmarks" instance=ExtResource("r19")]
+transform = Transform3D(6, 0, 0, 0, 6, 0, 0, 0, 6, -85, -0.6, 55)

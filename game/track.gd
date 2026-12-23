@@ -20,6 +20,8 @@ extends Node3D
 @export var road := Color("5b4b8a")
 @export var kerb_a := Color("e8394a")
 @export var kerb_b := Color("fff6df")
+@export var sunlight := Color.WHITE
+@export var stars := 0.0
 @export_group("Landscape")
 @export var hill_height := 10.0
 @export var meadow_count := 1500
@@ -37,10 +39,20 @@ extends Node3D
 @export var snail_crossings: PackedFloat32Array = []
 ## The volcano spits onto the road between these two places. Zero = never.
 @export var lob_zone := Vector2.ZERO
+## Giant gloves that punch across the road: x = along the lap, y = side they come from (-1 left, 1 right).
+@export var punchers: PackedVector2Array = []
+## Things that roll down the road towards you, between these two places.
+@export var roll_zone := Vector2.ZERO
+@export_enum("onion", "snow", "coin") var roller := "onion"
+## Triangles of cones to bowl over.
+@export var pins: PackedFloat32Array = []
+## Golden trophies to find: x = along the lap, y = height, z = metres right.
+@export var golds: PackedVector3Array = []
+@export var fireworks := false
 @export_group("Set pieces")
 ## All of these run from x to y along the lap.
 @export var caves: PackedVector2Array = []
-@export_enum("Sock", "Lava", "Ice") var cave_kind := 0
+@export_enum("Sock", "Lava", "Ice", "Disco") var cave_kind := 0
 @export var cave_a := Color("e8394a")
 @export var cave_b := Color("fff6df")
 @export var bridges: PackedVector2Array = []
@@ -86,6 +98,7 @@ var map_points: PackedVector2Array = []
 var pads: Array[Node3D] = []
 var ramp_nodes: Array[Node3D] = []
 var lights: CrewProp
+var sun: DirectionalLight3D
 
 var _grid_h: PackedFloat32Array = []
 var _near_any: PackedFloat32Array = []
@@ -105,6 +118,7 @@ func _ready() -> void:
 	for n: Node3D in $Landmarks.get_children():
 		if not n.name.begins_with("SleepySun"):
 			n.position.y += maxf(height_at(n.position.x, n.position.z), WATER if _in_lake(n.position) else -99.0)
+	_make_verge()
 	_make_scenery()
 
 # --- the line -----------------------------------------------------------------------------
@@ -228,6 +242,14 @@ func surface(s: float, lat: float) -> float:
 		if ds >= 0.0 and ds <= RAMP_LEN and absf(lat - r.y) < RAMP_W:
 			y += lerpf(RAMP_LOW, RAMP_H, ds / RAMP_LEN)
 	return y
+
+## Just past the lip of a ramp?
+func off_ramp(s: float, lat: float) -> bool:
+	for r in ramps:
+		var ds := wrapf(s - r.x * length, -length * 0.5, length * 0.5)
+		if ds >= RAMP_LEN - 0.5 and ds < RAMP_LEN + 3.0 and absf(lat - r.y) < RAMP_W + 0.5:
+			return true
+	return false
 
 func on_pad(s: float, lat: float) -> bool:
 	for p in boost_pads:
@@ -390,7 +412,7 @@ func _mat(shader: String, params: Dictionary) -> ShaderMaterial:
 
 func _make_sky() -> void:
 	var sky := Sky.new()
-	sky.sky_material = _mat("sky", {"top": sky_top, "low": sky_low, "cloud": cloud})
+	sky.sky_material = _mat("sky", {"top": sky_top, "low": sky_low, "cloud": cloud, "stars": stars})
 	sky.radiance_size = Sky.RADIANCE_SIZE_32
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
@@ -400,8 +422,9 @@ func _make_sky() -> void:
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
-	var sun := DirectionalLight3D.new()
+	sun = DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-52, 38, 0)
+	sun.light_color = sunlight
 	sun.shadow_enabled = true
 	sun.shadow_opacity = 0.75
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
@@ -738,6 +761,49 @@ func squish_near(s: float, side: float) -> void:
 			if now > b.next:
 				b.next = now + 0.5
 				b.node.play("Squish")
+
+## Grass and flowers right beside the kerb, where you notice them. A few hundred per draw call.
+func _make_verge() -> void:
+	var painter := CrewMeadow.new()
+	var kinds := [painter._paint(CrewMeadow.GRASS), painter._paint(CrewMeadow.FLOWERS)]
+	painter.free()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = title.hash()
+	var per_chunk := clampi(int(meadow_count * 0.03), 8, 70)
+	var from := 0.0
+	while from < length:
+		for kind in 2:
+			var spots: Array[Transform3D] = []
+			var mid := point(from + 20.0)
+			for i in per_chunk / (1 if kind == 0 else 3):
+				var s := from + rng.randf() * 40.0
+				var lat := (half_width + 1.4 + pow(rng.randf(), 1.6) * 24.0) * (1.0 if rng.randf() < 0.5 else -1.0)
+				if flag(in_cave, s) or flag(on_bridge, s):
+					continue
+				var p := point(s, lat)
+				var u := clampi(int((p.x - _origin.x) / CELL), 0, _gw - 1)
+				var v := clampi(int((p.z - _origin.y) / CELL), 0, _gd - 1)
+				if _near_any[v * _gw + u] < half_width + 2.0 and absf(lat) > half_width + 8.0:
+					continue
+				p.y = height_at(p.x, p.z) - 0.05
+				if absf(height_at(p.x + 2.0, p.z) - p.y) > 1.6:
+					continue
+				spots.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(1.0, 1.9)), p - mid))
+			if spots.is_empty():
+				continue
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.mesh = kinds[kind]
+			mm.instance_count = spots.size()
+			for i in spots.size():
+				mm.set_instance_transform(i, spots[i])
+			var n := MultiMeshInstance3D.new()
+			n.multimesh = mm
+			n.position = mid
+			n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			n.visibility_range_end = 150.0
+			add_child(n)
+		from += 40.0
 
 # --- plants and pebbles, placed by the crew_decor tools --------------------------------------
 

@@ -42,7 +42,7 @@ func think(dt: float) -> void:
 		_drift_time = 0.0
 		me.want_drift = absf(bend) > 1.0 / 58.0 and v > 26.0 and absf(err) > 0.12 and signf(err) == signf(bend)
 		if me.air and me.air_time > 0.15 and nerve > 0.35:
-			me.want_drift = true
+			me.want_drift = me._stunt_time >= 0.8 and not me._held
 	else:
 		_drift_time += dt
 		me.want_drift = _drift_time < 3.4 and err * me.drifting > -0.22 and (absf(bend) > 1.0 / 95.0 or err * me.drifting > 0.1)
@@ -94,4 +94,4 @@ func _use_things(dt: float) -> void:
 			"tear_balloon", "boomerang_phone": go = race.gap_ahead(me) < 45.0
 		if go:
 			me.use_item()
-			wait = randf_range(3.0, 7.0)
+			wait = randf_range(4.0, 9.0)

@@ -31,6 +31,15 @@ var _place_was := 0
 var _roll := 0.0
 var _map_box := Rect2()
 var _pause: Control
+var _bubble: PanelContainer
+var _bubble_pic: TextureRect
+var _bubble_text: Label
+var _bubble_time := 0.0
+const LINES := {
+	"hit": [["My good side!", "Unfollowed!", "Delete that!", "Blocked. Reported."], ["Why me? Always me.", "I was already sad.", "*sniff*", "That's going in my diary."], ["Lucky punch!", "I slipped. On myself.", "Best of three!", "Ow, my peel!"]],
+	"gloat": [["Say cheese!", "Posted it!", "That got 12 likes!", "Smile for the crew!"], ["Sorry! Not sorry. Sorry.", "Now we both cry.", "I feel worse. A bit better.", "Have a tissue."], ["Ding ding ding!", "K.O., baby!", "Peel out!", "Float like a fruit fly!"]],
+	"pass": [["Zoom! Selfie time!", "You're in my background.", "Bye, extra!", "New lap, new me."], ["Oh no, I'm winning.", "Please don't be mad.", "Coming through... sorry.", "Is this what joy is?"], ["Too slow, smoothie!", "Eat my peel!", "Jab, jab, overtake!", "Bananas go faster!"]],
+}
 var _results: Control
 
 func _ready() -> void:
@@ -160,7 +169,7 @@ func _build_hud() -> void:
 	for p in race.track.map_points:
 		_map_box = _map_box.expand(p)
 	# running order
-	_list = _pin(VBoxContainer.new(), 0, 0.5, Vector2(20, -150), Vector2(150, 260))
+	_list = _pin(VBoxContainer.new(), 0, 0.5, Vector2(20, -128), Vector2(150, 260))
 	_list.add_theme_constant_override("separation", 2)
 	for i in (race.racers.size() if race.racers.size() > 1 else 0):
 		var h := HBoxContainer.new()
@@ -173,6 +182,18 @@ func _build_hud() -> void:
 		_rows.append(h)
 	_shouts = _pin(VBoxContainer.new(), 0.5, 0, Vector2(-400, 176), Vector2(800, 170))
 	_shouts.add_theme_constant_override("separation", -8)
+	_bubble = UI.panel()
+	_pin(_bubble, 0, 0, Vector2(20, 142), Vector2(10, 10))
+	_bubble.get_theme_stylebox("panel").set_content_margin_all(8)
+	var bh := HBoxContainer.new()
+	bh.add_theme_constant_override("separation", 10)
+	_bubble.add_child(bh)
+	_bubble_pic = _fit(TextureRect.new(), portrait(0))
+	_bubble_pic.custom_minimum_size = Vector2(58, 58)
+	bh.add_child(_bubble_pic)
+	_bubble_text = UI.label("", 24, UI.INK, false)
+	bh.add_child(_bubble_text)
+	_bubble.visible = false
 	_wrong = _fit(TextureRect.new(), "res://crew_items/hud/wrong_way.png")
 	_pin(_wrong, 0.5, 0.5, Vector2(-270, -110), Vector2(540, 150))
 	_wrong.visible = false
@@ -245,6 +266,9 @@ func _process(dt: float) -> void:
 		_rows[i].get_child(2).text = r.info.short
 		for k: int in [0, 2]:
 			_rows[i].get_child(k).modulate = UI.YELLOW if r.is_player else Color.WHITE
+	_bubble_time -= slow
+	if _bubble_time <= 0.0 or race.over:
+		_bubble.visible = false
 	_map.queue_redraw()
 	_lines.queue_redraw()
 
@@ -293,6 +317,18 @@ func _draw_lines() -> void:
 		var inner := far * randf_range(0.62, 0.85)
 		var w := d.orthogonal() * randf_range(3, 9)
 		_lines.draw_colored_polygon([c + d * inner, c + d * (far + 60) + w, c + d * (far + 60) - w], Color(1, 1, 1, 0.5))
+
+## A rival has something to say.
+func talk(r: Racer, mood: String) -> void:
+	if r == null or r.is_player or _bubble_time > -2.5 or race.over:
+		return
+	_bubble_time = 2.6
+	_bubble_pic.texture = load(portrait(r.driver))
+	_bubble_text.text = (LINES[mood][r.driver % 3] as Array).pick_random()
+	_bubble.visible = true
+	_bubble.reset_size()
+	_pop(_bubble, 1.2)
+	Sfx.play("hop", 0.5, [1.5, 0.7, 1.1][r.driver % 3])
 
 # --- words ----------------------------------------------------------------------------------
 
@@ -359,7 +395,7 @@ func pause() -> void:
 	v.add_child(go)
 	v.add_child(UI.button("Start again", func() -> void: Game.goto("res://game/race.tscn")))
 	v.add_child(UI.button("Quit to menu", func() -> void: Game.goto("res://game/menu.tscn"), Color("ff9aa5")))
-	v.add_child(UI.label("Drift: Space or Shift    Item: E    Special: Q\nLook back: R (hold it to throw balloons backwards)", 18, UI.INK, false))
+	v.add_child(UI.label("Drift: Space or Shift    Item: E    Special: Q\nIn the air, press drift for stunts\nLook back: R (hold it to throw balloons backwards)", 18, UI.INK, false))
 	go.grab_focus()
 
 func resume() -> void:

@@ -44,6 +44,13 @@ var charge := 0.0
 var tier := 0
 var boost_left := 0.0
 var trick := false
+var stunts := 0 ## how many in this jump
+var _stunt_time := 1.0 ## 0 to 1
+var _stunt_kind := 0
+var _held := false
+var _dust: CPUParticles3D
+var _dust_time := 0.0
+var _mark := 0
 var draft := 0.0
 var coins := 0
 var meter := 0.0 ## special, 0 to 1
@@ -65,6 +72,7 @@ var look: CrewKart
 var _tilt := Node3D.new()
 var _hop := 0.0
 var _lean := 0.0
+var _roll := 0.0
 var _up := Vector3.UP
 var _water: Node3D
 var _sparks: Array[CPUParticles3D] = []
@@ -94,8 +102,9 @@ func setup(r: Race, number: int, start_s: float, start_lat: float) -> void:
 	add_child(_tilt)
 	look = (load(info.scene) as PackedScene).instantiate()
 	_tilt.add_child(look)
-	if info.paint != "":
-		var tex: Texture2D = load(info.paint)
+	var paint := Game.paint_of(driver, is_player)
+	if paint != "":
+		var tex: Texture2D = load(paint)
 		for m in look._toon:
 			var t: Texture2D = m.get_shader_parameter("tex")
 			if t and t.resource_path.contains("kart_kart_paint"):
@@ -131,6 +140,34 @@ func setup(r: Race, number: int, start_s: float, start_lat: float) -> void:
 		p.emitting = false
 		_tilt.add_child(p)
 		_sparks.append(p)
+	_dust = CPUParticles3D.new()
+	var puff := SphereMesh.new()
+	puff.radius = 0.5
+	puff.height = 1.0
+	puff.radial_segments = 8
+	puff.rings = 4
+	var pm := StandardMaterial3D.new()
+	pm.albedo_color = track.ground_a.lightened(0.45)
+	pm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	puff.material = pm
+	_dust.mesh = puff
+	_dust.amount = 14
+	_dust.lifetime = 0.55
+	_dust.position = Vector3(0, 0.3, -2.2)
+	_dust.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	_dust.emission_box_extents = Vector3(1.8, 0.1, 0.4)
+	_dust.direction = Vector3(0, 1, -0.6)
+	_dust.spread = 30.0
+	_dust.initial_velocity_min = 1.5
+	_dust.initial_velocity_max = 4.0
+	_dust.gravity = Vector3(0, 1.0, 0)
+	var shrink := Curve.new()
+	shrink.add_point(Vector2(0, 0.35))
+	shrink.add_point(Vector2(0.3, 1))
+	shrink.add_point(Vector2(1, 0))
+	_dust.scale_amount_curve = shrink
+	_dust.emitting = false
+	add_child(_dust)
 	_beanie = load("res://crew_items/items/beanie_shield.tscn").instantiate()
 	_beanie.scale = Vector3.ONE * 3.3
 	_beanie.position.y = 1.5
@@ -260,12 +297,17 @@ func _drift(dt: float, st: float, f: float, ok: bool, grounded: bool) -> void:
 			look.drift(true)
 			if is_player:
 				Sfx.play("hop", 0.5)
-		elif want_drift and air and not trick and air_time > 0.12 and ok:
-			trick = true # a stunt in the air pays out on landing
+		elif want_drift and not _held and air and air_time > 0.08 and ok and _stunt_time >= 0.75:
+			# stunts in the air pay out on landing. Steer for a roll, brake or nothing for a flip
+			trick = true
+			stunts += 1
+			_stunt_time = 0.0
+			_stunt_kind = 0 if absf(st) < 0.3 else (1 if st > 0.0 else 2)
 			_hop = 0.0
 			Sfx.at("throw", position, 0.5)
 	else:
 		if grounded:
+			_skid_marks()
 			charge += dt * (0.85 + 0.45 * maxf(0.0, st * drifting))
 			add_meter(dt * 0.045)
 		var t := 0
@@ -284,6 +326,13 @@ func _drift(dt: float, st: float, f: float, ok: bool, grounded: bool) -> void:
 				if is_player and tier == 3:
 					race.say("SUPER DRIFT!", TIER_COLOR[3])
 			end_drift()
+
+func _skid_marks() -> void:
+	_mark = (_mark + 1) % 2
+	if _mark == 0:
+		var side := Vector3(cos(yaw), 0, -sin(yaw))
+		for x: float in [-1.7, 1.7]:
+			race.skid(position + side * x - forward() * 1.8, vel, _up)
 
 func end_drift() -> void:
 	drifting = 0
@@ -327,13 +376,16 @@ func _height(dt: float, ok: bool) -> void:
 			if air_time > 0.35:
 				Sfx.at("bump", position, 0.5)
 				look.scale = Vector3(1.12, 0.8, 1.12)
+				_dust_time = 0.25
 				if trick and ok:
-					boost(1.0)
-					add_meter(0.08)
+					boost(0.6 + 0.5 * stunts)
+					add_meter(0.06 * stunts)
 					Sfx.at("boost", position, 0.7)
 					if is_player:
-						race.say(["STYLISH!", "WOW!", "SO EXTRA!", "SOCKS OFF!"].pick_random(), UI.YELLOW)
+						race.say(["STYLISH!", "DOUBLE STUNT!", "TRIPLE! SOCKS OFF!", "TOO MUCH! WOW!"][mini(stunts, 4) - 1], UI.YELLOW)
 			trick = false
+			stunts = 0
+			_stunt_time = 1.0
 			air_time = 0.0
 			vy = 0.0
 	else:
@@ -343,6 +395,8 @@ func _height(dt: float, ok: bool) -> void:
 			air_time = 0.0
 			track.react(track.ramp_nodes, position, "Wobble")
 			vy = clampf(vy, -4.0, 17.0)
+			if track.off_ramp(s, lat):
+				vy += 5.5
 			position.y = flying
 		else:
 			vy = clampf((floor_y - position.y) / dt, -17.0, 17.0)
@@ -386,7 +440,7 @@ func spin_out(by: Racer, what: String) -> bool:
 		_pop_shield()
 		return false
 	stun = 1.25
-	safe = 5.0
+	safe = 7.0 if is_player else 5.0
 	vel *= 0.25
 	boost_left = 0.0
 	end_drift()
@@ -486,9 +540,14 @@ func _show(dt: float, st: float, f: float, turn: float) -> void:
 	_hop = maxf(0.0, _hop - dt)
 	_tilt.position.y = sin(_hop / 0.24 * PI) * 0.7
 	_lean = lerpf(_lean, drifting * 0.42 + st * 0.06, 1.0 - exp(-9.0 * dt))
-	_tilt.rotation.y = _lean + (sin(air_time * 9.0) * 0.5 if trick else 0.0)
-	_tilt.rotation.x = -air_time * 7.5 if trick and air_time < 0.84 else 0.0
-	_tilt.rotation.z = lerpf(_tilt.rotation.z, -turn * 0.05 * clampf(f / TOP, 0, 1), 0.2)
+	_held = want_drift
+	_stunt_time = minf(1.0, _stunt_time + dt / 0.42)
+	var whirl := smoothstep(0.0, 1.0, _stunt_time) * TAU if _stunt_time < 1.0 else 0.0
+	_roll = lerpf(_roll, -turn * 0.05 * clampf(f / TOP, 0, 1), 0.2)
+	_tilt.rotation = Vector3(-whirl if _stunt_kind == 0 else 0.0, _lean, _roll + (whirl * (1.0 if _stunt_kind == 2 else -1.0) if _stunt_kind > 0 else 0.0))
+	_tilt.position.y += sin(whirl * 0.5) * 1.6
+	_dust_time = maxf(0.0, _dust_time - dt)
+	_dust.emitting = not air and (_dust_time > 0.0 or (absf(lat) > track.half_width and f > 8.0) or (drifting != 0 and tier == 0))
 	look.scale = look.scale.lerp(Vector3.ONE, 1.0 - exp(-9.0 * dt))
 	if not finished or not race.over:
 		if frozen <= 0.0:

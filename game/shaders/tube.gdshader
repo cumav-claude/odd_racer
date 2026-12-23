@@ -1,4 +1,4 @@
-// Inside of a tunnel. UV.x = around (0..1), UV.y = metres along. 0 = knitted sock, 1 = lava cave, 2 = ice cave.
+// Inside of a tunnel. UV.x = around (0..1), UV.y = metres along. 0 = knitted sock, 1 = lava cave, 2 = ice cave, 3 = disco.
 shader_type spatial;
 render_mode unshaded, cull_disabled;
 uniform int kind = 0;
@@ -15,6 +15,14 @@ void fragment() {
 		float row = fract(UV.y * 1.1 + knit * 1.4);
 		c *= mix(0.86, 1.0, smoothstep(0.12, 0.2, row));
 		c = mix(c, vec3(0.1, 0.06, 0.16), (1.0 - smoothstep(0.03, 0.05, abs(sin(UV.y * 0.42)))) * 0.9);
+	} else if (kind == 3) {
+		vec2 g3 = vec2(UV.x * 16.0, UV.y * 0.36);
+		vec2 id3 = floor(g3); vec2 f3 = abs(fract(g3) - 0.5);
+		float r3 = h2(id3).x;
+		float beat = pow(0.5 + 0.5 * sin(TIME * 5.0 + r3 * 6.28 + id3.y * 0.6), 3.0);
+		vec3 hue = 0.55 + 0.45 * cos(6.2831 * (id3.y * 0.045 - TIME * 0.12 + r3 * 0.18 + vec3(0.0, 0.33, 0.67)));
+		c = mix(hue * 0.45, hue * 1.15 + 0.1, beat);
+		c = mix(c, vec3(0.08, 0.04, 0.16), step(0.44, max(f3.x, f3.y)));
 	} else {
 		vec2 g = floor(p); vec2 f = fract(p); float a = 9.0; float b = 9.0; vec2 id = g;
 		for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {

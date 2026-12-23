@@ -15,7 +15,8 @@ const DRIVERS := [
 	{"name": "Unripe Banana", "short": "Unripe", "scene": "res://crew_karts/banana_kart.tscn", "paint": "res://game/art/banana_alt.png", "color": Color("6cc24a"), "top": 1.0, "accel": 1.12, "turn": 0.98,
 		"special": "Knockout", "about": "Dashes forward and punches whoever is in the way."},
 ]
-const TRACKS := ["res://tracks/sock_meadow.tscn", "res://tracks/meltdown_volcano.tscn", "res://tracks/brain_freeze.tscn"]
+const TRACKS := ["res://tracks/sock_meadow.tscn", "res://tracks/meltdown_volcano.tscn", "res://tracks/brain_freeze.tscn", "res://tracks/midnight_carnival.tscn"]
+const GOLDS_PER_TRACK := 3
 const LEVELS := [{"name": "Sleepy", "ai": 0.88}, {"name": "Grumpy", "ai": 0.95}, {"name": "Furious", "ai": 1.0}]
 const POINTS := [10, 7, 5, 3, 2, 1]
 
@@ -31,6 +32,9 @@ var show_podium := false
 var autopilot := false ## the computer drives for you (used by the tests)
 var records := {}
 var trophies := {}
+var golds := {} ## track -> numbers of the golden trophies already found
+var gold_paint := false
+var slim := 0 ## graphics savings, raised by itself on slow machines
 var volume_music := 0.7
 var volume_sound := 0.9
 
@@ -105,6 +109,33 @@ func goto(path: String) -> void:
 	t.tween_property(_fade, "modulate:a", 0.0, 0.4)
 	_busy = false
 
+func track_key() -> String:
+	return TRACKS[track].get_file().get_basename()
+
+func gold_count() -> int:
+	var n := 0
+	for k: String in golds:
+		n += golds[k].size()
+	return n
+
+func all_gold() -> bool:
+	return gold_count() >= TRACKS.size() * GOLDS_PER_TRACK
+
+func add_gold(number: int) -> void:
+	if autopilot:
+		return
+	var have: Array = golds.get_or_add(track_key(), [])
+	if number not in have:
+		have.append(number)
+		gold_paint = gold_paint or all_gold()
+		_save()
+
+## The kart texture for a driver. Golden for a person who found every trophy.
+func paint_of(d: int, person: bool) -> String:
+	if person and gold_paint and all_gold():
+		return "res://game/art/%s_gold.png" % ["bird", "monkey", "banana"][d % 3]
+	return DRIVERS[d].paint
+
 func start_cup() -> void:
 	mode = Mode.CUP
 	track = 0
@@ -155,6 +186,8 @@ func _save() -> void:
 	var c := ConfigFile.new()
 	c.set_value("save", "records", records)
 	c.set_value("save", "trophies", trophies)
+	c.set_value("save", "golds", golds)
+	c.set_value("save", "gold_paint", gold_paint)
 	c.set_value("save", "music", volume_music)
 	c.set_value("save", "sound", volume_sound)
 	c.save("user://odd_racer.cfg")
@@ -164,6 +197,8 @@ func _load() -> void:
 	if c.load("user://odd_racer.cfg") == OK:
 		records = c.get_value("save", "records", {})
 		trophies = c.get_value("save", "trophies", {})
+		golds = c.get_value("save", "golds", {})
+		gold_paint = c.get_value("save", "gold_paint", false)
 		volume_music = c.get_value("save", "music", 0.7)
 		volume_sound = c.get_value("save", "sound", 0.9)
 

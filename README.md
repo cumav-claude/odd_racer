@@ -1,6 +1,6 @@
 # Odd Racer
 
-A silly kart racer made with Godot 4.4: a selfie bird, a crying monkey, a boxing banana and three odd tracks.
+A silly kart racer made with Godot 4.4: a selfie bird, a crying monkey, a boxing banana and four odd tracks.
 
 Open `project.godot` in Godot 4.4.1 or newer and press F5.
 
@@ -21,9 +21,11 @@ On a phone the kart accelerates by itself. Slide your left thumb to steer.
 - **Drift**: hold through a corner. Sparks turn blue, orange, pink. Let go for a bigger boost each time.
 - **Flying start**: press gas on the last beat of the countdown.
 - **Slipstream**: stay right behind another kart for a second.
+- **Stunts**: press drift in the air, again for more. Steer for a roll. Hoops behind ramps give a boost.
+- **Golden trophies**: three on every track. Find all twelve for a golden kart.
 - **Special**: fill the meter with coins, drifts and boxes. Photobomb, Meltdown or Knockout.
 
-Modes: Sock Cup (three races for points), Quick race, Time trial. Three levels of rivals.
+Modes: Sock Cup (four races for points), Quick race, Time trial (your best run drives along as a ghost). Three levels of rivals.
 
 ## Where things are
 
@@ -34,9 +36,10 @@ Modes: Sock Cup (three races for points), Quick race, Time trial. Three levels o
 - `crew_karts/`, `crew_decor/`, `crew_items/`: the artwork, unchanged.
 - `tools/`: Python scripts that made the tracks, sounds, songs and rival paint jobs. `make_tracks.py` overwrites `tracks/`.
 - `tests/`: `simulate.gd` drives a whole race without a window, `play_cup.gd` plays a cup with simulated keys,
-  `pickups.gd` checks that you get items behind the pack, `check_export.sh` checks that an export kept every track setting.
+  `pickups.gd` checks that you get items behind the pack, `extras.gd` checks trophies, hoops, cones and the ghost, `check_export.sh` checks that an export kept every track setting.
 
 New track: copy a scene in `tracks/`, edit it, and add it to `TRACKS` in `game/game.gd`.
+On slow machines the game lowers its own graphics (see `_go_easy` in `race.gd`).
 Balance: speeds at the top of `racer.gd`, item odds at the top of `race.gd`.
 
 ## Exporting

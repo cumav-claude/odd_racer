@@ -31,7 +31,21 @@ TRACKS = {
            av(22.0,25.6,[SC+"daisy",SC+"banana_palm",G+"peeking_bush_pink"],12,1,1.9), av(6.0,6.8,[P+"beanie_tree",P+"sock_tree"],10,1,2.0)],
   marks=[("burping_volcano",4.4,-95,2.4,0),("tear_pond",23.2,34,1.6,0),("sneaker_snail",14.4,44,3.5,0),("beanie_balloon",3.6,24,1.6,17),("beanie_balloon_pink",11.6,-32,2.0,20),("beanie_balloon_red",22.6,-40,1.8,16),
          ("floating_island",12.6,50,1.8,26),("floating_island",5.6,-55,1.6,38),("crying_cloud",10.4,32,2.4,30),("crying_cloud",16.4,0,2.0,26)],
-  big=[("crying_hill",-175,-290,2.2,60),("crying_hill",-278,-72,1.6,85)], ducks=[(-150,-205,9),(-120,-215,6),(-185,-75,7)], bunting=[3.4,3.9,4.4,4.9,5.4,24.0], sun=(150,95,330,1.0)),
+  big=[("crying_hill",-175,-290,2.2,60),("crying_hill",-278,-72,1.6,85)], punch=[(16.0,1),(16.7,-1)], roll=(3.0,6.2), pins=[13.9,22.4], golds=[(8.0,0.5,-9.5),"hoop",(23.5,0.5,15)], ducks=[(-150,-205,9),(-120,-215,6),(-185,-75,7)], bunting=[3.4,3.9,4.4,4.9,5.4,24.0], sun=(150,95,330,1.0)),
+ "midnight_carnival": dict(
+  title="Midnight Carnival", tagline="Way past everyone's bedtime", music="music_carnival",
+  pts=[(0,0,0),(85,0,0),(170,0,0),(245,-25,2),(285,-95,6),(262,-175,12),(190,-215,17),(110,-200,20),(60,-140,21),(62,-60,21),(62,20,20),(50,95,18),(-5,150,16),(-85,150,13),(-140,95,11),(-215,120,9),(-290,85,6),(-300,5,3),(-240,-40,1),(-165,-10,0),(-85,0,0)],
+  colors=dict(sky_top="14103a", sky_low="8a3a9a", cloud="4a2f7a", ground_a="2f6f86", ground_b="29607a", road="2c2458", kerb_a="ff4fd0", kerb_b="6ff4ff", rock_a="6a3fa8", rock_b="54308c", cave_a="ff4fd0", cave_b="6ff4ff", water_a="3a2fb0", water_b="ff8be6", sunlight="c4c8ff"),
+  hills=14, meadow=1500, forest_n=50, small_n=60, grip=1.0, cave_kind=3, flow=1.2, stars=1.0, fireworks=True, roller="coin",
+  forest="plants/lollipop_tree plants/lollipop_tree_lemon plants/snail_shell_tree plants/beanie_tree_red",
+  small="ground/mushroom_gang_blue ground/peeking_bush_pink ground/flower_patch ground/mushroom_gang",
+  caves=[(4.6,6.5)], bridges=[(8.2,10.8)], canyons=[(15.3,16.8)], lakes=[(-62,72,46)], views=(8.8,3.0),
+  items=[1.6,3.6,7.4,10.4,13.4,16.0,18.5], pads=[(2.3,0),(6.4,0),(10.1,-5),(17.6,4)], ramps=[(11.2,-5),(11.2,5),(18.9,0)], tunnels=[], snails=[], lob=None,
+  punch=[(3.4,1),(4.1,-1),(15.7,1),(16.2,-1)], roll=(12.0,14.8), pins=[7.0,17.2], golds=[(5.5,0.5,9.5),"hoop",(15.0,0.5,-15)],
+  avenues=[av(1.2,2.9,["crew_items/track/trophy",TS+"balloon_bunch"],14,1,2.6), av(3.0,4.5,[P+"lollipop_tree",P+"lollipop_tree_lemon",P+"lollipop_tree_blue"],11,1,2.8), av(6.7,8.0,[TS+"tube_man",TS+"loud_speaker",TS+"tube_man_blue"],12,3,1.9),
+           av(11.8,14.9,[TS+"balloon_bunch",SC+"daisy",TS+"tube_man"],12,1,2.2), av(12.0,14.8,[G+"mushroom_gang",G+"mushroom_gang_blue"],17,10,3.6), av(16.9,18.8,[H1,H2,H3],17,9.5,1.3,0,True), av(16.9,18.8,[TS+"eye_lamp"],17,1,1.6,0,True)],
+  marks=[("beanie_balloon",3.4,40,2.0,16),("beanie_balloon_pink",9.0,-34,2.2,26),("beanie_balloon_red",13.0,36,2.0,18),("floating_island",7.6,-60,2.2,34),("floating_island",17.4,55,1.8,34),("crying_cloud",10.0,36,2.4,44),("sneaker_snail",1.0,58,3.4,0),("burping_volcano",18.0,75,2.4,0)],
+  big=[("crying_hill",190,-100,2.0,60)], ducks=[(-62,75,10),(-85,55,6)], bunting=[1.6,2.4,17.2,17.8,18.4], sun=(150,120,330,1.2)),
  "meltdown_volcano": dict(
   title="Meltdown Volcano", tagline="It is not angry. It is just burping", music="music_volcano",
   pts=[(0,110,0),(80,110,0),(160,100,0),(222,55,2),(245,-25,5),(238,-110,9),(208,-190,14),(155,-255,20),(80,-292,26),(0,-300,31),(-80,-278,36),(-135,-220,38),(-145,-145,38),(-100,-78,34),(-25,-50,28),(55,-52,20),(115,-25,12),(112,30,6),(50,48,3),(-30,34,2),(-100,18,2),(-170,15,1),(-205,60,0),(-155,107,0),(-75,111,0)],
@@ -46,7 +60,7 @@ TRACKS = {
            av(5.8,6.3,[G+"sleepy_rock",P+"snail_shell_tree"],9,1,2.4)],
   marks=[("burping_volcano",1.5,95,2.2,0),("burping_volcano",16.6,-68,2.0,0),("sneaker_snail",1.0,46,3.2,0),("beanie_balloon_red",13.2,-34,1.8,18),("floating_island",8.8,-60,2.0,36),("floating_island",12.4,55,1.7,52),
          ("floating_island",18.2,45,1.6,36),("crying_cloud",10.6,26,2.4,54)],
-  big=[("burping_volcano",0,-165,4.6,-60),("burping_volcano",-190,-75,3.9,158)], ducks=[(-185,-130,9)], bunting=[19.8,20.6,21.2], sun=(-190,70,360,1.0)),
+  big=[("burping_volcano",0,-165,4.6,-60),("burping_volcano",-190,-75,3.9,158)], punch=[(3.4,-1),(4.3,1),(5.2,-1),(18.6,1)], roll=(17.6,20.8), pins=[1.3,15.3], golds=[(4.7,0.5,15),"hoop",(20.4,0.5,-15)], ducks=[(-185,-130,9)], bunting=[19.8,20.6,21.2], sun=(-190,70,360,1.0)),
  "brain_freeze": dict(
   title="Brain Freeze Peak", tagline="Hold on to your beanie", music="music_ice",
   pts=[(0,100,0),(90,100,0),(175,85,0),(235,30,4),(230,-45,9),(170,-92,14),(90,-98,17),(10,-110,21),(-70,-132,26),(-130,-185,32),(-120,-260,38),(-50,-300,42),(30,-285,43),(92,-235,39),(115,-165,34),(112,-90,32),(92,-22,25),(38,15,17),(-35,15,11),(-100,-18,8),(-165,-48,6),(-228,-25,3),(-238,40,0),(-180,92,0),(-95,100,0)],
@@ -60,7 +74,7 @@ TRACKS = {
            av(17.0,18.9,[SC+"sleepy_beanie_hill",G+"mushroom_gang_blue"],20,7,1.7), av(17.2,20.9,[P+"cloud_pine",P+"lollipop_tree_mint"],10,1,1.9), av(21.0,23.4,[H3,H1],17,9.5,1.2,0,True)],
   marks=[("burping_volcano_ice",3.6,80,2.4,0),("sneaker_snail",1.0,46,3.2,0),("beanie_balloon",12.4,34,2.0,16),("beanie_balloon_pink",15.0,30,1.8,34),("floating_island",9.0,55,2.0,38),
          ("floating_island",13.4,48,1.7,34),("crying_cloud",15.6,-34,2.6,40),("crying_cloud",6.0,30,2.2,34)],
-  big=[("burping_volcano_ice",-45,-215,3.4,-60),("crying_hill",200,-185,1.9,-80)], ducks=[(150,-20,8),(-150,32,8)], bunting=[21.3,22.0,22.8], sun=(230,80,-330,1.0)),
+  big=[("burping_volcano_ice",-45,-215,3.4,-60),("crying_hill",200,-185,1.9,-80)], punch=[(10.0,1),(11.0,-1)], roll=(3.0,6.2), pins=[1.2,17.6], golds=[(7.5,0.5,9.5),"hoop",(19.0,0.5,15)], ducks=[(150,-20,8),(-150,32,8)], bunting=[21.3,22.0,22.8], sun=(230,80,-330,1.0)),
 }
 
 def catmull(p):
@@ -128,7 +142,9 @@ for name, t in TRACKS.items():
         "tunnels = "+f1([T(x) for x in t["tunnels"]]), "snail_crossings = "+f1([T(x) for x in t["snails"]]), "lob_zone = Vector2(%g, %g)" % tuple(T(x) for x in (t["lob"] or (0, 0)))]
     rng = lambda l: v2([(T(a), T(b)) for a, b in l])
     root += ["caves = "+rng(t["caves"]), "cave_kind = %d" % t["cave_kind"], "bridges = "+rng(t["bridges"]), "canyons = "+rng(t["canyons"]), "water_flow = %g" % t["flow"],
-        "lakes = PackedVector3Array(%s)" % ", ".join("%g, %g, %g" % (x, r, z) for x, z, r in t["lakes"]), "views = Vector2(%g, %g)" % tuple(T(x) for x in t["views"]),
+        "lakes = PackedVector3Array(%s)" % ", ".join("%g, %g, %g" % (x, r, z) for x, z, r in t["lakes"]), "punchers = "+v2([(T(a), b) for a, b in t["punch"]]), "roll_zone = Vector2(%g, %g)" % tuple(T(x) for x in t["roll"]), "roller = \"%s\"" % t.get("roller", "snow" if t["cave_kind"] == 2 else "onion"),
+        "pins = "+f1([T(x) for x in t["pins"]]), "golds = PackedVector3Array(%s)" % ", ".join("%g, %g, %g" % ((T(t["ramps"][1][0])+32/L, 4.2, t["ramps"][1][1]) if q == "hoop" else (T(q[0]), q[1], q[2])) for q in t["golds"]), "stars = %g" % t.get("stars", 0), "fireworks = %s" % str(t.get("fireworks", False)).lower(),
+        "views = Vector2(%g, %g)" % tuple(T(x) for x in t["views"]),
         "buntings = "+f1([T(x) for x in t["bunting"]]),
         "avenues = Array[Dictionary]([%s])" % ", ".join("{%s}" % ", ".join('"%s": %s' % (k, json.dumps(v)) for k, v in dict({"from": T(q["a"]), "to": T(q["b"])}, **{k: v for k, v in q.items() if k not in "ab"}).items()) for q in t["avenues"])]
     data = []

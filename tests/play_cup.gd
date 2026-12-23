@@ -38,7 +38,7 @@ func _initialize() -> void:
 	await wait(10)
 	check(game.driver == 1 and game.mode == game.Mode.CUP, "menus reach the cup page with the chosen driver")
 	await tap("ui_accept") # Start the cup
-	for round_no in 3:
+	for round_no in game.TRACKS.size():
 		await wait(120)
 		var race = current_scene
 		check(race.name == "Race" and game.track == round_no, "race %d loads" % (round_no + 1))
@@ -51,8 +51,8 @@ func _initialize() -> void:
 	var sum := 0
 	for p in game.cup_points:
 		sum += p
-	check(sum == 28 * 3, "points add up")
-	check(game.records.size() == 3, "lap records are saved")
+	check(sum == 28 * game.TRACKS.size(), "points add up")
+	check(game.records.size() == game.TRACKS.size(), "lap records are saved")
 	print("RESULT: ", "OK" if log_lines.is_empty() else "PROBLEMS")
 	quit(log_lines.size())
 

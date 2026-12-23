@@ -30,6 +30,16 @@ var _order: Array[Racer] = []
 var _done_time := 0.0
 var _gas_held := 0.0
 var _bumps := {}
+var _roll_wait := 1.0
+var _boom_wait := 3.0
+var _smash_times: Array[float] = []
+var _skids: MultiMesh
+var _skid_next := 0
+var _trail: PackedFloat32Array = [] ## what the ghost will do next time
+var _ghost: CrewKart
+var _ghost_trail: PackedFloat32Array = []
+var _was_place := 0
+var _slow_time := 0.0
 
 func _ready() -> void:
 	track = load(Game.TRACKS[Game.track]).instantiate()
@@ -65,6 +75,11 @@ func _ready() -> void:
 	if Game.mode == Game.Mode.TIME:
 		player.item = "rocket_sneaker"
 	_scatter_coins()
+	_place_fun()
+	_make_skids()
+	if Game.mode == Game.Mode.TIME:
+		_load_ghost()
+	_go_easy()
 	for t in track.snail_crossings:
 		Thing.create(self, "snail", t * track.length, 0.0)
 	hud = Hud.new()
@@ -88,6 +103,151 @@ func _scatter_coins() -> void:
 			s += 85.0
 		s += 12.0
 
+## Hoops behind ramps, cones to bowl over, stacks to smash, gloves and hidden trophies.
+func _place_fun() -> void:
+	for r in track.ramps:
+		Thing.create(self, "hoop", r.x * track.length + 32.0, r.y).height = 5.2
+	for t in track.pins:
+		for row in 4:
+			for k in row + 1:
+				Thing.create(self, "cone", t * track.length + row * 3.2, (k - row * 0.5) * 3.2)
+	for p in track.punchers:
+		var g := Thing.create(self, "puncher", p.x * track.length, p.y * 20.0)
+		g.side = p.y
+	var found: Array = Game.golds.get(Game.track_key(), [])
+	for i in track.golds.size():
+		if i not in found:
+			var q := track.golds[i]
+			var g := Thing.create(self, "gold", q.x * track.length, q.z)
+			g.height = q.y
+			g.set_meta("number", i)
+	var s := 150.0
+	var n := 0
+	while s < track.length - 80.0:
+		var sd := 1.0 if n % 2 == 0 else -1.0
+		if track.wall_at(s) > track.half_width + 6.0 and track.wall_at(s + 9.0) > track.half_width + 6.0:
+			var what: String = ["tyres", "cone", "carton"][n % 3]
+			for k in 3:
+				Thing.create(self, what, s + k * 4.2, sd * (track.half_width + 2.6))
+		s += 68.0
+		n += 1
+
+func smashed(t: Thing) -> void:
+	_smash_times.append(_time)
+	while _smash_times[0] < _time - 1.6:
+		_smash_times.pop_front()
+	if _smash_times.size() == 3:
+		say("SMASHING!", UI.MINT)
+	elif _smash_times.size() == 6 and t.kind == "cone":
+		say("STRIKE!", UI.YELLOW)
+		Sfx.play("cheer", 0.6)
+		player.boost(1.2)
+
+func found_gold(t: Thing) -> void:
+	Game.add_gold(t.get_meta("number"))
+	Sfx.play("ready", 1.0)
+	Sfx.play("cheer", 0.5)
+	burst("banana_special", t.position + Vector3.UP * t.height)
+	say("GOLDEN TROPHY %d/%d!" % [Game.golds.get(Game.track_key(), []).size(), Game.GOLDS_PER_TRACK], UI.YELLOW)
+	if Game.all_gold():
+		say("GOLDEN KARTS UNLOCKED!", UI.YELLOW)
+	player.add_meter(0.3)
+
+## Tyre marks of all karts, one draw call. The oldest are used again.
+func _make_skids() -> void:
+	_skids = MultiMesh.new()
+	_skids.transform_format = MultiMesh.TRANSFORM_3D
+	var q := PlaneMesh.new()
+	q.size = Vector2(0.7, 1.0)
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.08, 0.05, 0.14, 0.55)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	q.material = m
+	_skids.mesh = q
+	_skids.instance_count = 900
+	for i in 900:
+		_skids.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.001), Vector3(0, -50, 0)))
+	var n := MultiMeshInstance3D.new()
+	n.multimesh = _skids
+	n.custom_aabb = AABB(Vector3(-900, -100, -900), Vector3(1800, 300, 1800))
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	n.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	add_child(n)
+
+func skid(at: Vector3, v: Vector3, up: Vector3) -> void:
+	var along := (v - up * v.dot(up)).normalized()
+	if along == Vector3.ZERO:
+		return
+	var side := up.cross(along).normalized()
+	_skids.set_instance_transform(_skid_next, Transform3D(Basis(side, up, along * maxf(0.4, v.length() / 28.0)), at + up * 0.07))
+	_skid_next = (_skid_next + 1) % 900
+
+# --- your best run drives along in black and white ---------------------------------------------
+
+func _ghost_file() -> String:
+	return "user://ghost_%s.dat" % Game.track_key()
+
+func _load_ghost() -> void:
+	var f := FileAccess.open(_ghost_file(), FileAccess.READ)
+	if f == null:
+		return
+	var d: Variant = f.get_var()
+	if not d is Dictionary or d.get("length", 0.0) != snappedf(track.length, 0.1):
+		return # recorded on an older layout
+	_ghost_trail = d.trail
+	_ghost = load(Game.DRIVERS[d.driver].scene).instantiate()
+	add_child(_ghost)
+	_ghost._photo(1.0)
+	_ghost.drive(0.0, 1.0)
+	_ghost.set_meta("time", d.time)
+	_move_ghost()
+
+func _move_ghost() -> void:
+	var at := clock * 15.0
+	var i := int(at) * 4
+	if i + 7 >= _ghost_trail.size():
+		_ghost.visible = false
+		return
+	var u := at - int(at)
+	var a := Vector3(_ghost_trail[i], _ghost_trail[i + 1], _ghost_trail[i + 2])
+	var b := Vector3(_ghost_trail[i + 4], _ghost_trail[i + 5], _ghost_trail[i + 6])
+	_ghost.position = a.lerp(b, u)
+	_ghost.rotation.y = lerp_angle(_ghost_trail[i + 3], _ghost_trail[i + 7], u)
+
+func _save_ghost() -> void:
+	if Game.autopilot or (_ghost and _ghost.get_meta("time") <= player.finish_time):
+		return
+	var f := FileAccess.open(_ghost_file(), FileAccess.WRITE)
+	if f:
+		f.store_var({"time": player.finish_time, "driver": player.driver, "length": snappedf(track.length, 0.1), "trail": _trail})
+	if _ghost:
+		say("YOU BEAT YOUR GHOST!", UI.YELLOW)
+
+# --- keep it smooth -----------------------------------------------------------------------------
+
+## Watches the frame rate and drops the expensive extras on slow machines.
+func _process(dt: float) -> void:
+	if not running or Game.slim >= 3 or dt > 0.5:
+		return
+	_slow_time = clampf(_slow_time + (dt if dt > 1.0 / 40.0 else -dt * 1.5), 0.0, 5.0)
+	if _slow_time > 2.5:
+		_slow_time = 0.0
+		Game.slim += 1
+		_go_easy()
+
+func _go_easy() -> void:
+	var v := get_viewport()
+	if Game.slim >= 1:
+		v.msaa_3d = Viewport.MSAA_DISABLED
+		track.sun.directional_shadow_max_distance = 60.0
+	if Game.slim >= 2:
+		v.scaling_3d_scale = 0.75
+	if Game.slim >= 3:
+		track.sun.shadow_enabled = false
+		v.scaling_3d_scale = 0.6
+
 func _physics_process(dt: float) -> void:
 	_time += dt
 	if not running and _counted < 4:
@@ -105,6 +265,7 @@ func _physics_process(dt: float) -> void:
 		_collide()
 		_ranks()
 		_volcano(dt)
+		_events(dt)
 	else:
 		for r in racers:
 			r.look.idle()
@@ -201,6 +362,8 @@ func _player_done() -> void:
 	_done_time = _time
 	hud.stamp("finish")
 	Sfx.play("cheer", 1.0)
+	if Game.mode == Game.Mode.TIME:
+		_save_ghost()
 	Sfx.play("lap", 0.8)
 	_ranks_now()
 	if player.place <= 3:
@@ -255,6 +418,35 @@ func _collide() -> void:
 					Sfx.at("bump", a.position, clampf(hit / 14.0, 0.3, 1.0))
 					if a.is_player or b.is_player:
 						shake(0.25)
+
+func _events(dt: float) -> void:
+	if Game.mode == Game.Mode.TIME:
+		if not player.finished and Engine.get_physics_frames() % 4 == 0 and _trail.size() < 40000:
+			_trail.append_array([player.position.x, player.position.y, player.position.z, player.yaw])
+		if _ghost:
+			_move_ghost()
+	elif player.place != _was_place:
+		# whoever just got past you has something to say about it
+		if _was_place > 0 and player.place > _was_place and not player.finished and clock > 6.0:
+			hud.talk(at_place(player.place - 1), "pass")
+		_was_place = player.place
+	if track.roll_zone != Vector2.ZERO:
+		_roll_wait -= dt
+		var z := track.roll_zone * track.length
+		if _roll_wait <= 0.0 and player.s > z.x - 160.0 and player.s < z.y:
+			_roll_wait = randf_range(2.6, 4.2)
+			var at := minf(z.y, player.s + 190.0)
+			if at > z.x + 40.0:
+				var t := Thing.create(self, "roller", at, randf_range(-7, 7))
+				t.fly = -14.0
+				t.life = (at - z.x) / 14.0
+	if track.fireworks:
+		_boom_wait -= dt
+		if _boom_wait <= 0.0:
+			_boom_wait = randf_range(0.5, 1.8)
+			var where := track.point(player.s + randf_range(70, 190), randf_range(35, 100) * [-1.0, 1.0].pick_random()) + Vector3.UP * randf_range(30, 60)
+			burst("banana_special", where, randf_range(3.0, 5.5))
+			Sfx.at("pop", player.position, 0.22)
 
 func _volcano(dt: float) -> void:
 	if track.lob_zone == Vector2.ZERO:
@@ -439,7 +631,10 @@ func say(text: String, color: Color) -> void:
 func report(by: Racer, victim: Racer, what: String) -> void:
 	if victim.is_player and what != "":
 		say("%s %s" % [what.to_upper(), by.info.short.to_upper()] if by and by != victim else ("OOPS!" if by else what.to_upper()), UI.RED)
+		if by and by != victim:
+			hud.talk(by, "gloat")
 	elif by and by.is_player:
+		hud.talk(victim, "hit")
 		say("GOT %s!" % victim.info.short.to_upper(), UI.MINT)
 		by.add_meter(0.08)
 
