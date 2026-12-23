@@ -31,6 +31,9 @@ var _done_time := 0.0
 var _gas_held := 0.0
 var _bumps := {}
 var _cheering := false
+var replay := -1.0 ## seconds into the replay, -1 = off
+var _tapes := {}
+var _replay_skip := false
 var _roll_wait := 1.0
 var _boom_wait := 3.0
 var _smash_times: Array[float] = []
@@ -161,7 +164,7 @@ func _make_skids() -> void:
 	var q := PlaneMesh.new()
 	q.size = Vector2(0.7, 1.0)
 	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(0.08, 0.05, 0.14, 0.55)
+	m.albedo_color = Color(0.08, 0.05, 0.14, 0.3)
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -253,6 +256,9 @@ func _go_easy() -> void:
 		v.scaling_3d_scale = 0.6
 
 func _physics_process(dt: float) -> void:
+	if replay >= 0.0:
+		_replay_tick(dt) # everything else holds its breath
+		return
 	_time += dt
 	if not running and _counted < 4:
 		_countdown(dt)
@@ -292,7 +298,9 @@ func _steer_player(dt: float) -> void:
 	player.want_drift = Input.is_action_pressed("drift")
 
 func _unhandled_input(e: InputEvent) -> void:
-	if e.is_action_pressed("pause") and not over:
+	if replay > 0.3 and (e.is_action_pressed("item") or e.is_action_pressed("drift") or (e is InputEventMouseButton and e.pressed)):
+		_replay_skip = true
+	elif e.is_action_pressed("pause") and not over:
 		hud.pause()
 	elif not running and _time < INTRO - 0.2 and (e.is_action_pressed("item") or e.is_action_pressed("drift") or (e is InputEventMouseButton and e.pressed)):
 		_time = INTRO - 0.1
@@ -375,7 +383,11 @@ func _player_done() -> void:
 	if player.place <= 3:
 		player.celebrate()
 		burst("banana_special", player.position + Vector3.UP * 3)
-	await get_tree().create_timer(3.2, false).timeout
+	await get_tree().create_timer(1.7, false).timeout
+	await _play_replay()
+	if player.place <= 3:
+		player.celebrate()
+	await get_tree().create_timer(0.4, false).timeout
 	# whoever is still driving keeps the place they have now
 	var order: Array[int] = []
 	for r in _order:
@@ -385,6 +397,59 @@ func _player_done() -> void:
 		best = minf(best, x)
 	var record := Game.finish_race(order, best)
 	hud.results(_order, best, record)
+
+## The crossing of the line once more, slowly, from the side of the road.
+func _play_replay() -> void:
+	for r in racers:
+		_tapes[r] = r.tape.duplicate()
+		r.look._photo(0.0)
+		r.look.anim.play("Drive")
+		r._ribbon.clear()
+	hud.replay(true)
+	Sfx.play("shutter", 0.7)
+	replay = 0.0
+	_replay_skip = false
+	while replay >= 0.0:
+		await get_tree().physics_frame
+	for r in racers:
+		r._tilt.transform = Transform3D.IDENTITY
+		r._tilt.reset_physics_interpolation()
+	hud.replay(false)
+	cam.position = player.position + Vector3(sin(player.yaw + 2.6) * 11.0, 4.2, cos(player.yaw + 2.6) * 11.0)
+	_done_time = _time
+	cam.look_at(player.position + Vector3.UP * 2.0)
+	cam.reset_physics_interpolation()
+
+## Runs after the karts have moved, and puts their looks back where they were.
+func _replay_tick(dt: float) -> void:
+	# the tape ends 1.7 s after the finish; show from 1.6 s before it, at half speed
+	const RATE := 60.0
+	var total: int = _tapes[player].size()
+	var line := maxi(0, total - int(1.7 * RATE))
+	if replay == 0.0:
+		_tape_at = maxf(0.0, line - 1.6 * RATE)
+	else:
+		_tape_at += dt * RATE * (0.18 if absf(_tape_at - line) < 10.0 else 0.6)
+	var i := int(_tape_at)
+	if i >= mini(total - 2, line + int(0.7 * RATE)) or _replay_skip:
+		replay = -1.0
+		return
+	var u := _tape_at - i
+	for r in racers:
+		var t: Array = _tapes[r]
+		var k := clampi(i - (total - t.size()), 0, t.size() - 2)
+		r._tilt.global_transform = (t[k] as Transform3D).interpolate_with(t[k + 1], u)
+	var p: Vector3 = (_tapes[player][i] as Transform3D).origin
+	var eye := track.point(9.0, 12.5) + Vector3.UP * 2.4
+	cam.look_at_from_position(eye, p + Vector3.UP * 1.6)
+	cam.fov = clampf(1500.0 / maxf(12.0, eye.distance_to(p)), 26.0, 62.0)
+	if replay == 0.0:
+		cam.reset_physics_interpolation()
+		for r in racers:
+			r._tilt.reset_physics_interpolation()
+	replay += dt
+
+var _tape_at := 0.0
 
 func _ranks_now() -> void:
 	_order.sort_custom(func(a: Racer, b: Racer) -> bool:
@@ -697,6 +762,7 @@ func _camera(dt: float) -> void:
 		spot.y = maxf(spot.y, track.surface(here.x, here.y) + 2.0)
 		cam.look_at_from_position(cam.position.lerp(spot, 1.0 - exp(-4.0 * dt)), p + Vector3.UP * 2.2)
 		cam.fov = lerpf(cam.fov, 58.0, 0.05)
+		cam.h_offset = lerpf(cam.h_offset, 3.4 if hud._results else 0.0, 0.06) # make room for the table
 		return
 	# follow the direction of travel more than the nose, so drifts look sideways
 	var aim := player.yaw

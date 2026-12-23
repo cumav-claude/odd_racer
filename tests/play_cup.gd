@@ -43,7 +43,11 @@ func _initialize() -> void:
 		var race = current_scene
 		check(race.name == "Race" and game.track == round_no, "race %d loads" % (round_no + 1))
 		await race_with_keys(race, round_no == 0)
-		await wait(60 * 6)
+		var waited := 0
+		while race.hud._results == null and waited < 1200: # the replay comes first
+			waited += 1
+			await physics_frame
+		await wait(70)
 		check(race.hud._results != null, "results are shown, place %d in %.1f s" % [race.player.place, race.player.finish_time])
 		await tap("ui_accept")
 	await wait(120)

@@ -42,6 +42,9 @@ New track: copy a scene in `tracks/`, edit it, and add it to `TRACKS` in `game/g
 On slow machines the game lowers its own graphics (see `_go_easy` in `race.gd`).
 Balance: speeds at the top of `racer.gd`, item odds at the top of `race.gd`.
 
+Looks: every track has its own sky, far hills, weather, glow, road and rainbow or big wheel in the Inspector.
+`weather.gd` is the snow and petals, `wildlife.gd` the birds, `ribbon.gd` the drift trails.
+
 ## Exporting
 
 Presets for Web, Windows and Linux are ready under Project > Export.

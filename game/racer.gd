@@ -51,6 +51,10 @@ var _held := false
 var _dust: CPUParticles3D
 var _dust_time := 0.0
 var _mark := 0
+var _ribbon: Ribbon
+var _flames: Array[MeshInstance3D] = []
+var _flame := 0.0
+var tape: Array[Transform3D] = [] ## the last seconds, for the replay
 var draft := 0.0
 var coins := 0
 var meter := 0.0 ## special, 0 to 1
@@ -168,6 +172,27 @@ func setup(r: Race, number: int, start_s: float, start_lat: float) -> void:
 	_dust.scale_amount_curve = shrink
 	_dust.emitting = false
 	add_child(_dust)
+	_ribbon = Ribbon.new()
+	add_child(_ribbon)
+	var fm := ShaderMaterial.new()
+	fm.shader = preload("res://game/shaders/flame.gdshader")
+	for spot: Node3D in look.boost_fx.get_children():
+		var cone := CylinderMesh.new()
+		cone.top_radius = 0.02
+		cone.bottom_radius = 0.42
+		cone.height = 2.4
+		cone.cap_bottom = false
+		cone.radial_segments = 12
+		var fl := MeshInstance3D.new()
+		fl.mesh = cone
+		fl.material_override = fm
+		fl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# the tip points backwards
+		fl.rotation.x = -PI / 2
+		fl.position = spot.position
+		fl.set_meta("root", spot.position)
+		look.add_child(fl)
+		_flames.append(fl)
 	_beanie = load("res://crew_items/items/beanie_shield.tscn").instantiate()
 	_beanie.scale = Vector3.ONE * 3.3
 	_beanie.position.y = 1.5
@@ -556,6 +581,19 @@ func _show(dt: float, st: float, f: float, turn: float) -> void:
 		look.boost(boost_left)
 	for p in _sparks:
 		p.emitting = tier > 0
+	_flame = move_toward(_flame, 1.0 if boost_left > 0.0 else 0.0, dt * 6.0)
+	for fl in _flames:
+		fl.visible = _flame > 0.02
+		var long := _flame * randf_range(0.8, 1.15)
+		fl.scale = Vector3(_flame, maxf(long, 0.01), _flame)
+		fl.position = fl.get_meta("root") + Vector3(0, 0, -1.2 * long)
+	var streak := 0.0 if air else (1.0 if boost_left > 0.0 else (0.45 + 0.2 * tier if tier > 0 else 0.0))
+	var side_v := Vector3(cos(yaw + _lean), 0, -sin(yaw + _lean)) * 1.7
+	var rear := position - Vector3(sin(yaw + _lean), 0, cos(yaw + _lean)) * 2.0
+	_ribbon.push(rear + side_v, rear - side_v, TIER_COLOR[tier] if tier > 0 else Color("ff8a2b"), streak)
+	tape.append(_tilt.global_transform)
+	if tape.size() > 210:
+		tape.pop_front()
 	_beanie.visible = _shield_gone > 0.0 or (shield > 0.0 and (shield > 1.5 or fmod(shield, 0.25) > 0.1))
 	if _water:
 		_water.scale.y = lerpf(_water.scale.y, maxf(0.05, meter), 0.1)

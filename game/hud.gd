@@ -31,6 +31,7 @@ var _place_was := 0
 var _roll := 0.0
 var _map_box := Rect2()
 var _pause: Control
+var _bars: Control
 var _bubble: PanelContainer
 var _bubble_pic: TextureRect
 var _bubble_text: Label
@@ -317,6 +318,35 @@ func _draw_lines() -> void:
 		var inner := far * randf_range(0.62, 0.85)
 		var w := d.orthogonal() * randf_range(3, 9)
 		_lines.draw_colored_polygon([c + d * inner, c + d * (far + 60) + w, c + d * (far + 60) - w], Color(1, 1, 1, 0.5))
+
+## Black bars and a blinking sign while the finish is shown again.
+func replay(on: bool) -> void:
+	_hud_visible(false)
+	if _bars:
+		_bars.queue_free()
+		_bars = null
+	if not on:
+		return
+	_bars = Control.new()
+	_bars.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_bars.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(_bars)
+	for top: float in [0.0, 1.0]:
+		var b := ColorRect.new()
+		b.color = UI.INK
+		b.anchor_right = 1.0
+		b.anchor_top = top
+		b.anchor_bottom = top
+		b.offset_top = -74.0 * top
+		b.offset_bottom = 74.0 * (1.0 - top)
+		b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_bars.add_child(b)
+	var l := UI.label("REPLAY", 44, UI.RED)
+	l.position = Vector2(34, 10)
+	_bars.add_child(l)
+	var t := l.create_tween().set_loops()
+	t.tween_property(l, "modulate:a", 0.25, 0.4)
+	t.tween_property(l, "modulate:a", 1.0, 0.4)
 
 ## A rival has something to say.
 func talk(r: Racer, mood: String) -> void:
