@@ -8,14 +8,32 @@ void sky() {
 	float h = clamp(EYEDIR.y, -0.1, 1.0);
 	float bands = floor(smoothstep(0.0, 0.75, h) * 7.0 + 0.5) / 7.0;
 	vec3 c = mix(low, top, bands);
-	float a = atan(EYEDIR.x, EYEDIR.z) + TIME * 0.004;
-	for (int i = 0; i < 2; i++) {
+	float turn = atan(EYEDIR.x, EYEDIR.z) / 6.28318 + TIME * 0.0006;
+	for (int i = 0; i < 3; i++) {
+		// each layer: a ring of clouds, whole numbers around the horizon so there is no seam
 		float f = float(i);
-		float base = 0.13 + f * 0.17;
-		float puff = abs(sin(a * (7.0 + f * 2.0) + f * 2.0)) * 0.05 + abs(sin(a * (17.0 - f * 4.0))) * 0.022;
-		float gate = smoothstep(0.1, 0.5, sin(a * (3.0 + f) + f * 1.7));
-		float up = smoothstep(0.0, 0.004, base + puff * gate - h) * smoothstep(0.0, 0.004, h - base + 0.006 * gate) * step(0.02, gate);
-		c = mix(c, cloud, up * 0.85);
+		float n = 9.0 - f * 2.0;
+		float u = fract(turn + f * 0.137) * n;
+		float id = floor(u);
+		float r1 = fract(sin(id * 12.99 + f * 7.7) * 43758.5);
+		float r2 = fract(sin(id * 78.23 + f * 3.1) * 24634.6);
+		if (r1 < 0.25) continue;
+		float size = mix(0.6, 1.0, r2) * (1.0 - f * 0.12);
+		vec2 p = vec2((fract(u) - 0.5) * 6.28318 / n, h - (0.12 + f * 0.17 + r1 * 0.07)) / (size * 0.16);
+		float d = 9.0;
+		float shade = 9.0;
+		for (int k = 0; k < 5; k++) {
+			float x = (float(k) - 2.0) * 0.52;
+			float r = 0.62 - 0.13 * abs(float(k) - 2.0 + (r2 - 0.5) * 1.6);
+			vec2 q = p - vec2(x, r * 0.55);
+			d = min(d, length(q) - r);
+			shade = min(shade, length(q - vec2(-0.10, 0.16)) - r);
+		}
+		d = max(d, -p.y);
+		float edge = 0.015;
+		vec3 belly = mix(cloud, mix(low, top, 0.35), 0.38);
+		vec3 puff = mix(cloud, belly, smoothstep(-0.02, 0.02, shade));
+		c = mix(c, puff, 1.0 - smoothstep(-edge, edge, d));
 	}
 	if (stars > 0.0) {
 		vec2 g = vec2(atan(EYEDIR.x, EYEDIR.z) * 26.0, asin(h) * 30.0);

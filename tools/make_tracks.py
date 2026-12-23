@@ -19,7 +19,7 @@ TRACKS = {
  "sock_meadow": dict(
   title="Sock Meadow", tagline="Smells like Sunday laundry", music="music_meadow",
   pts=[(0,60,0),(80,60,0),(160,55,0),(235,20,2),(270,-55,5),(255,-135,10),(205,-205,18),(125,-240,25),(40,-238,26),(-40,-215,22),(-110,-175,20),(-165,-115,20),(-205,-40,18),(-265,15,14),(-335,-5,9),(-365,-75,5),(-335,-145,1),(-265,-165,0),(-190,-150,0),(-110,-125,0),(-30,-125,1),(35,-100,3),(40,-50,3),(-15,-22,2),(-85,-20,1),(-135,5,0),(-125,50,0),(-70,60,0)],
-  colors=dict(sky_top="ff9f45", sky_low="ffe07a", cloud="fff3c9", ground_a="7fd1a8", ground_b="6cc29a", road="5b4b8a", kerb_a="e8394a", kerb_b="fff6df", rock_a="8f6fc0", rock_b="7b5cae", cave_a="e8394a", cave_b="fff6df", water_a="4fa8f5", water_b="d8f1ff"),
+  colors=dict(sky_top="2b86e6", sky_low="bfeaff", cloud="ffffff", ground_a="8ed973", ground_b="79ca66", road="5b4b8a", kerb_a="e8394a", kerb_b="fff6df", rock_a="8f6fc0", rock_b="7b5cae", cave_a="e8394a", cave_b="fff6df", water_a="4fa8f5", water_b="d8f1ff"),
   hills=12, meadow=2600, forest_n=60, small_n=70, grip=1.0, cave_kind=0, flow=1.0,
   forest="plants/beanie_tree plants/beanie_tree_red plants/lollipop_tree plants/lollipop_tree_blue plants/sock_tree",
   small="ground/mushroom_gang ground/peeking_bush ground/sleepy_rock_moss ground/flower_patch ground/onion_patch",
@@ -64,7 +64,7 @@ TRACKS = {
  "brain_freeze": dict(
   title="Brain Freeze Peak", tagline="Hold on to your beanie", music="music_ice",
   pts=[(0,100,0),(90,100,0),(175,85,0),(235,30,4),(230,-45,9),(170,-92,14),(90,-98,17),(10,-110,21),(-70,-132,26),(-130,-185,32),(-120,-260,38),(-50,-300,42),(30,-285,43),(92,-235,39),(115,-165,34),(112,-90,32),(92,-22,25),(38,15,17),(-35,15,11),(-100,-18,8),(-165,-48,6),(-228,-25,3),(-238,40,0),(-180,92,0),(-95,100,0)],
-  colors=dict(sky_top="4f8fe0", sky_low="ffd3e6", cloud="ffffff", ground_a="eaf4ff", ground_b="d3e6fb", road="6f86c9", kerb_a="ff6fa3", kerb_b="ffffff", rock_a="86a4e6", rock_b="6f8ad6", cave_a="59b9ff", cave_b="a98bff", water_a="8fdcff", water_b="ffffff"),
+  colors=dict(sky_top="3f8fe8", sky_low="d4f0ff", cloud="ffffff", ground_a="eaf4ff", ground_b="d3e6fb", road="6f86c9", kerb_a="ff6fa3", kerb_b="ffffff", rock_a="86a4e6", rock_b="6f8ad6", cave_a="59b9ff", cave_b="a98bff", water_a="8fdcff", water_b="ffffff"),
   hills=24, meadow=150, forest_n=90, small_n=50, grip=0.62, cave_kind=2, flow=0.12,
   forest="plants/cloud_pine plants/cloud_pine plants/lollipop_tree_blue plants/lollipop_tree_mint plants/beanie_tree",
   small="ground/sleepy_rock ground/mushroom_gang_blue ground/pebbles ground/peeking_bush_pink",

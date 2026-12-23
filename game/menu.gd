@@ -44,7 +44,7 @@ func _scene() -> void:
 	env.sky.radiance_size = Sky.RADIANCE_SIZE_32
 	var sm := ShaderMaterial.new()
 	sm.shader = load("res://game/shaders/sky.gdshader")
-	for k: Array in [["top", Color("ff9f45")], ["low", Color("ffe07a")], ["cloud", Color("fff3c9")]]:
+	for k: Array in [["top", Color("2b86e6")], ["low", Color("bfeaff")], ["cloud", Color("ffffff")]]:
 		sm.set_shader_parameter(k[0], k[1])
 	env.sky.sky_material = sm
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_DISABLED
@@ -63,7 +63,7 @@ func _scene() -> void:
 	g.mesh = pm
 	var gm := ShaderMaterial.new()
 	gm.shader = load("res://game/shaders/ground.gdshader")
-	for k: Array in [["col_a", Color("7fd1a8")], ["col_b", Color("6cc29a")], ["fog", Color("ffe07a")]]:
+	for k: Array in [["col_a", Color("8ed973")], ["col_b", Color("79ca66")], ["fog", Color("bfeaff")]]:
 		gm.set_shader_parameter(k[0], k[1])
 	g.material_override = gm
 	add_child(g)
