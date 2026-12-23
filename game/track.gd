@@ -498,6 +498,7 @@ func _make_road() -> void:
 		var k := i % count
 		for lat: float in [-half_width, 0.0, half_width]:
 			st.set_normal(Vector3.UP)
+			st.set_color(Color(float(on_bridge[k]), 0, 0))
 			st.set_uv(Vector2(lat, i * step))
 			st.add_vertex(pos[k] + rgt[k] * lat)
 	for i in count:
@@ -508,7 +509,7 @@ func _make_road() -> void:
 	var m := MeshInstance3D.new()
 	m.name = "RoadMesh"
 	m.mesh = st.commit()
-	m.material_override = _mat("road", {"road": road, "kerb_a": kerb_a, "kerb_b": kerb_b, "fog": sky_low, "half_width": half_width, "cloud_shade": 0.0 if stars > 0.0 else 1.0})
+	m.material_override = _mat("road", {"road": road, "kerb_a": kerb_a, "kerb_b": kerb_b, "fog": sky_low, "half_width": half_width, "kind": cave_kind, "cloud_shade": 0.0 if stars > 0.0 else 1.0})
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(m)
 
@@ -561,6 +562,7 @@ func _make_props() -> void:
 	var used := -99.0
 	var boards := ["crew_decor/trackside/billboard_wow", "crew_decor/trackside/billboard_peel_out", "crew_decor/trackside/billboard_cry_more"]
 	var board_i := 0
+	var last_paint := -99.0
 	var last_board := 0.0
 	var s := 22.0
 	while s < length - 22.0:
@@ -571,6 +573,10 @@ func _make_props() -> void:
 		var sharp := absf(c)
 		var side := signf(c) # bend left (+): the outside is on the right (+)
 		var edge := wall_at(s) + 1.6
+		if sharp > 1.0 / 75.0 and s - last_paint > 50.0 and s > 60.0:
+			_paint_arrows(s - 34.0, side)
+		if sharp > 1.0 / 75.0:
+			last_paint = s
 		var in_tunnel := wall_at(s) < half_width + SHOULDER - 0.5
 		if in_tunnel:
 			s += 6.0
@@ -812,6 +818,28 @@ func _make_avenues() -> void:
 						mi.visibility_range_end = 330.0 if a.size > 2.0 else 210.0
 			i += 1
 			s += a.gap
+
+## Big arrows on the tarmac before a corner. side = +1 when the road bends left.
+func _paint_arrows(s: float, side: float) -> void:
+	if flag(on_bridge, s) or flag(on_bridge, s + 14.0):
+		return
+	for r in ramps:
+		if absf(wrapf(s - r.x * length, -length / 2, length / 2)) < 26.0:
+			return
+	for i in 3:
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var a := s + i * 6.0
+		for x in 7:
+			for y in 2:
+				st.set_uv(Vector2(x / 6.0, y))
+				st.add_vertex(point(a + y * 4.4, (x - 3) * 1.5) + Vector3.UP * 0.035)
+		for x in 6:
+			for v: int in [0, 2, 1, 1, 2, 3]:
+				st.add_index(x * 2 + v)
+		var m := _mesh(st.commit(), _mat("paint", {"side": side, "delay": i / 3.0, "color": kerb_b if cave_kind != 1 else kerb_a}), Vector3.ZERO)
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		m.visibility_range_end = 190.0
 
 func squish_near(s: float, side: float) -> void:
 	for b in bales:
