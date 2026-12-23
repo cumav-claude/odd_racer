@@ -18,7 +18,7 @@ cfg = re.search(r"const GODOT_CONFIG = (\{.*?\});", src).group(1)
 sizes = sum(os.path.getsize(f"{P}/{n}") for l in parts.values() for n in l)
 html = '''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Odd Racer</title>
-<meta name="claude:search" content="Odd Racer is a playable 3D cartoon kart racing game made in Godot. Pick a selfie bird, a crying monkey or a boxing banana, drift, throw silly items and race five computer rivals on three tracks: a sock meadow, a burping volcano and an icy peak. Bright flat colours with thick ink outlines, in the style of a party kart racer.">
+<meta name="claude:search" content="Odd Racer is a playable 3D cartoon kart racing game made in Godot. Pick a selfie bird, a crying monkey or a boxing banana, drift, throw silly items and race five computer rivals on four tracks: a sock meadow, a burping volcano, an icy peak and a midnight carnival. Bright flat colours with thick ink outlines, in the style of a party kart racer.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <style>
 html,body{margin:0;height:100%;background:#ffcf4d;overflow:hidden;touch-action:none;color:#2b1d45;font:700 20px/1.4 system-ui,sans-serif}
