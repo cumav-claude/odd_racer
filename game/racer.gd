@@ -190,6 +190,7 @@ func setup(r: Race, number: int, start_s: float, start_lat: float) -> void:
 		# the tip points backwards
 		fl.rotation.x = -PI / 2
 		fl.position = spot.position
+		fl.visible = false
 		fl.set_meta("root", spot.position)
 		look.add_child(fl)
 		_flames.append(fl)
