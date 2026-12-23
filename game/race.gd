@@ -242,18 +242,15 @@ func _process(dt: float) -> void:
 		_go_easy()
 
 func _go_easy() -> void:
-	var v := get_viewport()
+	Game.sharpness()
 	if Game.slim >= 1:
 		track.environment.glow_enabled = false
-		v.msaa_3d = Viewport.MSAA_DISABLED
 		track.sun.directional_shadow_max_distance = 60.0
 	if Game.slim >= 2:
 		if track.air:
 			track.air.amount = track.air.amount / 2
-		v.scaling_3d_scale = 0.75
 	if Game.slim >= 3:
 		track.sun.shadow_enabled = false
-		v.scaling_3d_scale = 0.6
 
 func _physics_process(dt: float) -> void:
 	if replay >= 0.0:
@@ -287,7 +284,7 @@ func _physics_process(dt: float) -> void:
 
 func _steer_player(dt: float) -> void:
 	var g := Input.get_action_strength("gas")
-	if hud and hud.touch and hud.touch.visible:
+	if Game.touch:
 		g = 1.0 if Input.get_action_strength("brake") == 0.0 else 0.0
 	_gas_held = _gas_held + dt if g > 0.0 else 0.0
 	if player.brain:
@@ -296,6 +293,11 @@ func _steer_player(dt: float) -> void:
 	player.brake = Input.get_action_strength("brake")
 	player.steer = Input.get_axis("right", "left")
 	player.want_drift = Input.is_action_pressed("drift")
+
+## The phone rang, or you looked at another tab.
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_WINDOW_FOCUS_OUT] and Game.touch and running and not over and hud and not get_tree().paused:
+		hud.pause()
 
 func _unhandled_input(e: InputEvent) -> void:
 	if replay > 0.3 and (e.is_action_pressed("item") or e.is_action_pressed("drift") or (e is InputEventMouseButton and e.pressed)):
@@ -333,7 +335,7 @@ func _countdown(_dt: float) -> void:
 			if r.brain and randf() < 0.45:
 				r.boost(0.9)
 		# press gas just before GO for a flying start
-		if player.brain == null and _gas_held > 0.05 and (_gas_held < 1.0 or hud.touch.visible):
+		if player.brain == null and _gas_held > 0.05 and (_gas_held < 1.0 or Game.touch):
 			player.boost(1.3)
 			Sfx.play("boost", 0.8)
 			say("FLYING START!", UI.MINT)
@@ -762,7 +764,7 @@ func _camera(dt: float) -> void:
 		spot.y = maxf(spot.y, track.surface(here.x, here.y) + 2.0)
 		cam.look_at_from_position(cam.position.lerp(spot, 1.0 - exp(-4.0 * dt)), p + Vector3.UP * 2.2)
 		cam.fov = lerpf(cam.fov, 58.0, 0.05)
-		cam.h_offset = lerpf(cam.h_offset, 3.4 if hud._results else 0.0, 0.06) # make room for the table
+		cam.h_offset = lerpf(cam.h_offset, 3.4 if hud._results and not Game.portrait else 0.0, 0.06) # make room for the table
 		return
 	# follow the direction of travel more than the nose, so drifts look sideways
 	var aim := player.yaw
@@ -781,6 +783,7 @@ func _camera(dt: float) -> void:
 	if _time < INTRO + dt * 2.0 or back != signf(_last_back):
 		cam.reset_physics_interpolation()
 	_last_back = back
+	cam.keep_aspect = Camera3D.KEEP_WIDTH if Game.portrait else Camera3D.KEEP_HEIGHT
 	cam.fov = lerpf(cam.fov, 63.0 + clampf(v / 46.0, 0.0, 1.0) * 7.0 + (13.0 if player.boost_left > 0.0 else 0.0), 1.0 - exp(-6.0 * dt))
 
 var _last_back := 1.0

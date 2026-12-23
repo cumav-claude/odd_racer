@@ -52,6 +52,7 @@ var _dust: CPUParticles3D
 var _dust_time := 0.0
 var _mark := 0
 var _ribbon: Ribbon
+var _blob: MeshInstance3D
 var _flames: Array[MeshInstance3D] = []
 var _flame := 0.0
 var tape: Array[Transform3D] = [] ## the last seconds, for the replay
@@ -172,6 +173,16 @@ func setup(r: Race, number: int, start_s: float, start_lat: float) -> void:
 	_dust.scale_amount_curve = shrink
 	_dust.emitting = false
 	add_child(_dust)
+	if Game.lite:
+		var disc := QuadMesh.new()
+		disc.size = Vector2(5.2, 6.6)
+		disc.orientation = PlaneMesh.FACE_Y
+		_blob = MeshInstance3D.new()
+		_blob.mesh = disc
+		var bm := ShaderMaterial.new()
+		bm.shader = preload("res://game/shaders/blob.gdshader")
+		_blob.material_override = bm
+		add_child(_blob)
 	_ribbon = Ribbon.new()
 	add_child(_ribbon)
 	var fm := ShaderMaterial.new()
@@ -582,6 +593,10 @@ func _show(dt: float, st: float, f: float, turn: float) -> void:
 		look.boost(boost_left)
 	for p in _sparks:
 		p.emitting = tier > 0
+	if _blob:
+		var gap := position.y - track.surface(s, lat)
+		_blob.position.y = 0.09 - gap
+		_blob.scale = Vector3.ONE * clampf(1.0 - gap * 0.07, 0.4, 1.0)
 	_flame = move_toward(_flame, 1.0 if boost_left > 0.0 else 0.0, dt * 6.0)
 	for fl in _flames:
 		fl.visible = _flame > 0.02

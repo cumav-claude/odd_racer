@@ -16,7 +16,8 @@ Open `project.godot` in Godot 4.4.1 or newer and press F5.
 | Look back (hold while throwing a balloon to throw it backwards) | R | LB |
 | Pause | Esc or P | Start |
 
-On a phone the kart accelerates by itself. Slide your left thumb to steer.
+On a phone the kart accelerates by itself. Slide your left thumb to steer, use the buttons on the right for the rest.
+It works upright and sideways, with lighter graphics (`Game.lite`). Touching the screen or pressing a key switches the controls.
 
 - **Drift**: hold through a corner. Sparks turn blue, orange, pink. Let go for a bigger boost each time.
 - **Flying start**: press gas on the last beat of the countdown.

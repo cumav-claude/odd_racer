@@ -102,6 +102,8 @@ func tick(dt: float, racers: Array[Racer]) -> void:
 func _make_flutter(rng: RandomNumberGenerator) -> void:
 	var night := track.stars > 0.0
 	var count := 150 if night else (120 if track.weather == "petals" else 0)
+	if Game.lite:
+		count /= 2
 	if count == 0:
 		return
 	var q := QuadMesh.new()

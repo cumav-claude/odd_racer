@@ -13,7 +13,8 @@ var _cam_to := Vector3(0, 2.6, 0)
 var _cam_goal := _cam_from
 var _look_goal := _cam_to
 var _back := Callable()
-var _single := false
+var _rebuild := Callable()
+var _shape := ""
 
 func _ready() -> void:
 	_scene()
@@ -22,6 +23,8 @@ func _ready() -> void:
 	ui.set_anchors_preset(Control.PRESET_FULL_RECT)
 	layer.add_child(ui)
 	_pick = Game.driver
+	_shape = str(Game.touch, Game.portrait)
+	Game.layout_changed.connect(_on_layout)
 	Sfx.music("music_menu")
 	if Game.show_podium:
 		Game.show_podium = false
@@ -128,6 +131,50 @@ func _unhandled_input(e: InputEvent) -> void:
 		Sfx.play("click", 0.6)
 		_back.call()
 
+## The phone was turned: build the page again for the new shape.
+func _on_layout() -> void:
+	cam.keep_aspect = Camera3D.KEEP_WIDTH if Game.portrait else Camera3D.KEEP_HEIGHT
+	var shape := str(Game.touch, Game.portrait)
+	if shape != _shape and _rebuild.is_valid():
+		_shape = shape
+		_rebuild.call()
+	else:
+		_squeeze()
+
+## Shrinks anything that is wider or taller than the screen, towards the edge it hangs on.
+func _squeeze() -> void:
+	var page := _page
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if not is_instance_valid(page) or page != _page:
+		return
+	for c: Control in page.get_children():
+		var need := c.get_combined_minimum_size()
+		var k := minf(1.0, minf((page.size.x - 20.0) / maxf(need.x, 1.0), (page.size.y - 20.0) / maxf(need.y, 1.0)))
+		c.pivot_offset = c.size * Vector2(c.anchor_left, c.anchor_top)
+		c.scale = Vector2.ONE * k
+
+## Side by side, or two by two on an upright phone.
+func _row(offset_bottom: float, gap: int, wrap := true) -> Container:
+	var row: Container
+	if Game.portrait and wrap:
+		row = GridContainer.new()
+		(row as GridContainer).columns = 2
+		row.add_theme_constant_override("h_separation", 12)
+		row.add_theme_constant_override("v_separation", 14)
+	else:
+		row = HBoxContainer.new()
+		row.add_theme_constant_override("separation", gap)
+	row.anchor_left = 0.5
+	row.anchor_right = 0.5
+	row.anchor_top = 1.0
+	row.anchor_bottom = 1.0
+	row.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	row.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	row.offset_bottom = offset_bottom
+	_page.add_child(row)
+	return row
+
 ## Starts an empty page. "back" is what Escape does.
 func _new_page(back := Callable()) -> Control:
 	if _page:
@@ -137,6 +184,8 @@ func _new_page(back := Callable()) -> Control:
 	_page.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_page.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui.add_child(_page)
+	cam.keep_aspect = Camera3D.KEEP_WIDTH if Game.portrait else Camera3D.KEEP_HEIGHT
+	_squeeze()
 	return _page
 
 func _column(ax: float, ay: float, width: float, offset := Vector2.ZERO) -> VBoxContainer:
@@ -157,13 +206,14 @@ func _column(ax: float, ay: float, width: float, offset := Vector2.ZERO) -> VBox
 # --- pages -------------------------------------------------------------------------------------
 
 func _title() -> void:
+	_rebuild = _title
 	_new_page()
 	_clear_stage()
 	_turn = 0.0
 	_kart(0, Vector3(-6.3, 0, 0), 0.45)
 	_kart(1, Vector3(0, 0, 1.8), 0.0)
 	_kart(2, Vector3(6.3, 0, 0), -0.45)
-	_cam_goal = Vector3(0, 4.4, 24)
+	_cam_goal = Vector3(0, 5.4, 30) if Game.portrait else Vector3(0, 4.4, 24)
 	_look_goal = Vector3(0, 4.6, 0)
 	var top := _column(0.5, 0, 1000, Vector2(0, 14))
 	top.add_theme_constant_override("separation", -20)
@@ -173,31 +223,25 @@ func _title() -> void:
 	name_row.add_child(UI.label("ODD", 128, UI.YELLOW))
 	name_row.add_child(UI.label("RACER", 128, UI.RED))
 	top.add_child(name_row)
-	var row := HBoxContainer.new()
-	row.anchor_left = 0.5
-	row.anchor_right = 0.5
-	row.anchor_top = 1.0
-	row.anchor_bottom = 1.0
-	row.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	row.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	row.offset_bottom = -34
-	row.add_theme_constant_override("separation", 18)
-	_page.add_child(row)
+	var row := _row(-34, 18)
 	var first := UI.button("Sock Cup", func() -> void: _choose(Game.Mode.CUP), UI.YELLOW, 38)
 	row.add_child(first)
 	row.add_child(UI.button("Quick race", func() -> void: _choose(Game.Mode.SINGLE), UI.MINT))
 	row.add_child(UI.button("Time trial", func() -> void: _choose(Game.Mode.TIME), Color("9ad0ff")))
 	row.add_child(UI.button("How to play", _help, UI.PAPER))
 	row.add_child(UI.button("Sound", _options, UI.PAPER))
+	if OS.has_feature("web_android"):
+		row.add_child(UI.button("Full screen", func() -> void: DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN), UI.PAPER))
 	if not OS.has_feature("web") and not OS.has_feature("mobile"):
 		row.add_child(UI.button("Quit", get_tree().quit, Color("ff9aa5")))
 	first.grab_focus()
 
 func _choose(mode: Game.Mode) -> void:
 	Game.mode = mode
+	_rebuild = func() -> void: _choose(mode)
 	_new_page(_title)
-	_cam_goal = Vector3(0.6, 4.2, 18)
-	_look_goal = Vector3(0.6, 2.0, 0)
+	_cam_goal = Vector3(0, 4.6, 19) if Game.portrait else Vector3(0.6, 4.2, 18)
+	_look_goal = Vector3(0, 1.4, 0) if Game.portrait else Vector3(0.6, 2.0, 0)
 	_turn = 0.5
 	var head := _column(0.5, 0, 900, Vector2(0, 14))
 	head.add_child(UI.label("Who is driving?", 60, UI.YELLOW))
@@ -210,6 +254,15 @@ func _choose(mode: Game.Mode) -> void:
 	grid.grow_vertical = Control.GROW_DIRECTION_BOTH
 	grid.add_theme_constant_override("h_separation", 16)
 	grid.add_theme_constant_override("v_separation", 18)
+	if Game.portrait:
+		grid.anchor_left = 0.5
+		grid.anchor_right = 0.5
+		grid.anchor_top = 1.0
+		grid.anchor_bottom = 1.0
+		grid.offset_left = 0
+		grid.offset_bottom = -170
+		grid.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		grid.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_page.add_child(grid)
 	var info := UI.panel()
 	info.anchor_left = 1.0
@@ -220,6 +273,16 @@ func _choose(mode: Game.Mode) -> void:
 	info.grow_vertical = Control.GROW_DIRECTION_BOTH
 	info.offset_right = -46
 	info.offset_left = -46
+	if Game.portrait:
+		info.anchor_left = 0.5
+		info.anchor_right = 0.5
+		info.anchor_top = 0.0
+		info.anchor_bottom = 0.0
+		info.offset_left = 0
+		info.offset_right = 0
+		info.offset_top = 104
+		info.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		info.grow_vertical = Control.GROW_DIRECTION_END
 	_page.add_child(info)
 	var v := VBoxContainer.new()
 	v.custom_minimum_size.x = 300
@@ -260,9 +323,9 @@ func _choose(mode: Game.Mode) -> void:
 	var buttons: Array[Button] = []
 	for d in 6:
 		var b := UI.button("", func() -> void:
-			_pick = d
-			Game.driver = d
-			_races(), Game.DRIVERS[d].color.lightened(0.45))
+			if not Game.touch: # a tap only shows the driver, "Let's go" confirms
+				Game.driver = d
+				_races(), Game.DRIVERS[d].color.lightened(0.45))
 		b.custom_minimum_size = Vector2(112, 112)
 		b.icon = load(Hud.portrait(d))
 		b.expand_icon = true
@@ -288,16 +351,21 @@ func _choose(mode: Game.Mode) -> void:
 			gold.text = "Golden kart: %s" % ("on" if Game.gold_paint else "off")
 			show.call(_pick))
 		bot.add_child(gold)
-	else:
+	elif not Game.portrait:
 		bot.add_child(UI.label("Golden trophies found: %d/%d. Find them all for a golden kart!" % [Game.gold_count(), Game.TRACKS.size() * Game.GOLDS_PER_TRACK], 22))
+	if Game.touch:
+		bot.add_child(UI.button("Let's go!", func() -> void:
+			Game.driver = _pick
+			_races(), UI.YELLOW, 32))
 	buttons[_pick].grab_focus()
 
 func _races() -> void:
 	var mode := Game.mode
+	_rebuild = _races
 	_new_page(func() -> void: _choose(mode))
 	_clear_stage()
 	_kart(Game.driver, Vector3(0, 0, 0), 0.5, 1.0, true)
-	_cam_goal = Vector3(0, 4.6, 20)
+	_cam_goal = Vector3(0, 4.6, 21) if Game.portrait else Vector3(0, 4.6, 20)
 	_look_goal = Vector3(0, 1.0, 0)
 	var top := _column(0.5, 0, 1100, Vector2(0, 14))
 	top.add_child(UI.label({Game.Mode.CUP: "Sock Cup: %d races" % Game.TRACKS.size(), Game.Mode.SINGLE: "Where to?", Game.Mode.TIME: "Race the clock"}[mode], 58, UI.YELLOW))
@@ -316,16 +384,7 @@ func _races() -> void:
 			b.add_theme_stylebox_override("pressed", UI.box(UI.YELLOW))
 			lv.add_child(b)
 		top.add_child(lv)
-	var row := HBoxContainer.new()
-	row.anchor_left = 0.5
-	row.anchor_right = 0.5
-	row.anchor_top = 1.0
-	row.anchor_bottom = 1.0
-	row.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	row.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	row.offset_bottom = -110
-	row.add_theme_constant_override("separation", 16)
-	_page.add_child(row)
+	var row := _row(-124 if Game.touch else -110, 16)
 	var colors := [UI.MINT, Color("ff9d6b"), Color("b8dcff"), Color("d9a8ff")]
 	var first: Button
 	for i in Game.TRACKS.size():
@@ -343,16 +402,7 @@ func _races() -> void:
 			row.add_child(b)
 			if i == Game.track:
 				first = b
-	var bot := HBoxContainer.new()
-	bot.anchor_left = 0.5
-	bot.anchor_right = 0.5
-	bot.anchor_top = 1.0
-	bot.anchor_bottom = 1.0
-	bot.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	bot.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	bot.offset_bottom = -28
-	bot.add_theme_constant_override("separation", 18)
-	_page.add_child(bot)
+	var bot := _row(-28, 18, false)
 	bot.add_child(UI.button("Back", func() -> void: _choose(mode), UI.PAPER, 26))
 	if mode == Game.Mode.CUP:
 		first = UI.button("Start the cup!", Game.start_cup, UI.YELLOW, 34)
@@ -360,6 +410,7 @@ func _races() -> void:
 	first.grab_focus()
 
 func _help() -> void:
+	_rebuild = _help
 	_new_page(_title)
 	var p := UI.panel()
 	p.set_anchors_preset(Control.PRESET_CENTER)
@@ -374,15 +425,21 @@ func _help() -> void:
 	keys.columns = 3
 	keys.add_theme_constant_override("h_separation", 34)
 	v.add_child(keys)
-	for r: Array in [["", "Keyboard", "Gamepad"], ["Drive and steer", "WASD or arrows", "A / RT and left stick"], ["Brake, reverse", "S or down", "B / LT"],
-			["Hop and drift", "Space or Shift", "RB"], ["Use item", "E or Enter", "X"], ["Special", "Q or Ctrl", "Y"], ["Look back", "R", "LB"]]:
+	var table: Array = [["", "Your thumbs", ""], ["Drive", "It goes by itself", ""], ["Steer", "Slide your left thumb", ""], ["Hop and drift", "Hold DRIFT while steering", ""], ["Use item", "Tap the item button", ""], ["Special", "Tap SPECIAL when it pulses", ""]]
+	if not Game.touch:
+		table = [["", "Keyboard", "Gamepad"], ["Drive and steer", "WASD or arrows", "A / RT and left stick"], ["Brake, reverse", "S or down", "B / LT"],
+			["Hop and drift", "Space or Shift", "RB"], ["Use item", "E or Enter", "X"], ["Special", "Q or Ctrl", "Y"], ["Look back", "R", "LB"]]
+	for r: Array in table:
 		for i in 3:
 			var l := UI.label(r[i], 21, UI.INK if r[0] != "" else UI.RED, false)
 			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 			keys.add_child(l)
-	v.add_child(UI.label("Hold drift through a corner. Blue, orange, pink sparks: let go for a bigger boost.\nPress drift in the air for stunts, steer for a roll. Fly through hoops. Look for golden trophies! Press gas on the last beat of the countdown.", 20, UI.INK, false))
+	var tips := UI.label("Hold drift through a corner. Blue, orange, pink sparks: let go for a bigger boost. Press drift in the air for stunts, steer for a roll. Fly through hoops. Look for golden trophies!" + ("" if Game.touch else " Press gas on the last beat of the countdown."), 20, UI.INK, false)
+	tips.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tips.custom_minimum_size.x = 470 if Game.portrait else 900
+	v.add_child(tips)
 	var items := GridContainer.new()
-	items.columns = 4
+	items.columns = 2 if Game.portrait else 4
 	items.add_theme_constant_override("h_separation", 16)
 	v.add_child(items)
 	for it: Array in [["banana_peel", "Drop it behind you"], ["tear_balloon", "Splash and puddle"], ["boomerang_phone", "Freezes in a photo"], ["homing_glove", "Hunts the kart ahead"],
@@ -397,6 +454,7 @@ func _help() -> void:
 	b.grab_focus()
 
 func _options() -> void:
+	_rebuild = _options
 	_new_page(_title)
 	var p := UI.panel()
 	p.set_anchors_preset(Control.PRESET_CENTER)
@@ -427,6 +485,7 @@ func _options() -> void:
 	sliders[0].grab_focus()
 
 func _podium() -> void:
+	_rebuild = Callable()
 	_new_page(_title)
 	_clear_stage()
 	_turn = 0.0
@@ -441,7 +500,7 @@ func _podium() -> void:
 	cup.position = Vector3(0, 0, 7)
 	cup.scale = Vector3.ONE * 0.9
 	stage.add_child(cup)
-	_cam_goal = Vector3(0, 6.2, 25)
+	_cam_goal = Vector3(0, 7.0, 36) if Game.portrait else Vector3(0, 6.2, 25)
 	_look_goal = Vector3(0, 4.4, 0)
 	Sfx.play("cheer")
 	var place := Game.cup_order.find(Game.driver) + 1
@@ -449,8 +508,9 @@ func _podium() -> void:
 	top.add_theme_constant_override("separation", 0)
 	top.add_child(UI.label(["You won the Sock Cup!", "Silver socks!", "Bronze socks!", "Fourth. The wooden sock.", "Fifth. The hill feels you.", "Last, but with style."][place - 1], 64, UI.YELLOW))
 	var line := ""
+	var wrap := "\n" if Game.portrait else "    "
 	for i in 6:
-		line += "%d. %s %d    " % [i + 1, Game.DRIVERS[Game.cup_order[i]].short, Game.cup_points[Game.cup_order[i]]]
+		line += "%d. %s %d%s" % [i + 1, Game.DRIVERS[Game.cup_order[i]].short, Game.cup_points[Game.cup_order[i]], wrap]
 	top.add_child(UI.label(line.strip_edges(), 25))
 	var bot := _column(0.5, 1.0, 320, Vector2(0, -28))
 	var b := UI.button("Back to the start", _title, UI.MINT)

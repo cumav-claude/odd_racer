@@ -34,6 +34,11 @@ var records := {}
 var trophies := {}
 var golds := {} ## track -> numbers of the golden trophies already found
 var gold_paint := false
+signal layout_changed ## the screen turned, or a finger replaced the keyboard
+
+var touch := false ## playing with thumbs
+var lite := false ## phone graphics: fewer and nearer things, no real shadows
+var portrait := false
 var slim := 0 ## graphics savings, raised by itself on slow machines
 var volume_music := 0.7
 var volume_sound := 0.9
@@ -45,6 +50,11 @@ func _ready() -> void:
 	process_mode = PROCESS_MODE_ALWAYS
 	_bind()
 	_load()
+	# iPads call themselves Macs, but Macs have no touch screen
+	touch = OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios") or (OS.has_feature("web_macos") and DisplayServer.is_touchscreen_available())
+	lite = touch
+	get_window().size_changed.connect(_fit_screen)
+	_fit_screen()
 	var layer := CanvasLayer.new()
 	layer.layer = 100
 	add_child(layer)
@@ -58,6 +68,37 @@ func _ready() -> void:
 	l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_fade.add_child(l)
+
+## Phones get a smaller canvas, so everything on it is big enough for a finger.
+func _fit_screen() -> void:
+	var w := get_window()
+	var size := Vector2(w.size)
+	portrait = size.y > size.x * 1.05
+	var short := 540 if touch else 720
+	w.content_scale_size = Vector2i(short, int(short * 16.0 / 9.0)) if portrait else Vector2i(int(short * 16.0 / 9.0), short)
+	sharpness()
+	layout_changed.emit()
+
+## Phones have far more pixels than they can fill with 3D sixty times a second.
+func sharpness() -> void:
+	var w := get_window()
+	var scale := 1.0
+	if lite:
+		scale = clampf(600.0 / maxf(1.0, minf(w.size.x, w.size.y)), 0.3, 1.0)
+	w.scaling_3d_scale = scale * [1.0, 1.0, 0.75, 0.6][slim]
+	w.msaa_3d = Viewport.MSAA_DISABLED if lite or slim > 0 else Viewport.MSAA_2X
+	w.mesh_lod_threshold = 5.0 if lite else 1.0
+
+func _input(e: InputEvent) -> void:
+	# whatever you use last decides which controls are shown
+	var now := touch
+	if e is InputEventScreenTouch:
+		now = true
+	elif (e is InputEventKey or e is InputEventJoypadButton) and e.pressed:
+		now = false
+	if now != touch:
+		touch = now
+		_fit_screen()
 
 func _bind() -> void:
 	var map := {

@@ -4,6 +4,7 @@ uniform vec3 top : source_color;
 uniform vec3 low : source_color;
 uniform vec3 cloud : source_color;
 uniform float stars = 0.0;
+uniform int layers = 3;
 uniform vec3 far_hills : source_color = vec3(0.5, 0.6, 0.9);
 uniform int hill_kind = 0; // 0 round hills, 1 table mountains, 2 snowy peaks, 3 circus tents
 uniform vec2 rainbow = vec2(0.0); // direction on the ground, zero = none
@@ -24,7 +25,7 @@ void sky() {
 		c = mix(c, ray_color, 0.35 * (1.0 - smoothstep(0.26, 0.27, away)) + 0.25 * (1.0 - smoothstep(0.34, 0.35, away)));
 	}
 	float turn = atan(EYEDIR.x, EYEDIR.z) / 6.28318 + TIME * 0.0006;
-	for (int i = 0; i < 3; i++) {
+	for (int i = 0; i < layers; i++) {
 		// each layer: a ring of clouds, whole numbers around the horizon so there is no seam
 		float f = float(i);
 		float n = 9.0 - f * 2.0;
@@ -61,7 +62,7 @@ void sky() {
 	}
 	// paper mountains, three sheets deep
 	float ang = atan(EYEDIR.x, EYEDIR.z);
-	for (int i = 0; i < 3; i++) {
+	for (int i = 0; i < layers; i++) {
 		float f = float(i);
 		float a2 = ang + f * 1.3;
 		float r = 0.0;

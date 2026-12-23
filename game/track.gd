@@ -123,6 +123,11 @@ var _origin := Vector2.ZERO
 var _noise := FastNoiseLite.new()
 
 func _ready() -> void:
+	if Game.lite:
+		forest_count = int(forest_count * 0.4)
+		small_count = int(small_count * 0.35)
+		meadow_count = int(meadow_count * 0.35)
+		glow = 0.0
 	_sample()
 	_make_sky()
 	_make_terrain()
@@ -480,7 +485,7 @@ func _make_halos() -> void:
 
 func _make_sky() -> void:
 	var sky := Sky.new()
-	sky.sky_material = _mat("sky", {"top": sky_top, "low": sky_low, "cloud": cloud, "stars": stars, "sun_dir": _sun_dir(), "ray_color": ray_color, "far_hills": far_hills, "hill_kind": cave_kind, "rainbow": rainbow.normalized()})
+	sky.sky_material = _mat("sky", {"top": sky_top, "low": sky_low, "cloud": cloud, "stars": stars, "layers": 2 if Game.lite else 3, "sun_dir": _sun_dir(), "ray_color": ray_color, "far_hills": far_hills, "hill_kind": cave_kind, "rainbow": rainbow.normalized()})
 	sky.radiance_size = Sky.RADIANCE_SIZE_32
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
@@ -504,7 +509,7 @@ func _make_sky() -> void:
 	sun = DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-52, 38, 0)
 	sun.light_color = sunlight
-	sun.shadow_enabled = true
+	sun.shadow_enabled = not Game.lite
 	sun.shadow_opacity = 0.75
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	sun.directional_shadow_max_distance = 110.0
@@ -569,7 +574,7 @@ func _make_props() -> void:
 	_drop("crew_items/track/finish_flag", 3, half_width + 5.5, PI, 1.6, -0.3)
 	_drop("crew_decor/trackside/sock_bunting", 60, 0, PI, 3.0, -0.4)
 	var out := half_width + SHOULDER + 5.0
-	for k in 11:
+	for k in range(0, 11, 2 if Game.lite else 1):
 		for sd: float in [-1.0, 1.0]:
 			_drop("crew_decor/trackside/grandstand" + ("_blue" if (k + int(sd)) % 2 == 0 else ""), 100.0 - k * 13.0 - (0.0 if k < 7 else 6.0), sd * out, sd * PI / 2, 1.15, -0.4)
 	_drop("crew_decor/trackside/loud_speaker", 6, -out + 2, PI, 1.2, -0.4)
@@ -918,7 +923,7 @@ func _make_avenues() -> void:
 					for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
 						mi.visibility_range_end = 330.0 if a.size > 2.0 else 210.0
 			i += 1
-			s += a.gap
+			s += a.gap * (1.5 if Game.lite and not a.face else 1.0)
 
 ## Big arrows on the tarmac before a corner. side = +1 when the road bends left.
 func _paint_arrows(s: float, side: float) -> void:
@@ -1035,6 +1040,15 @@ func _make_scenery() -> void:
 		if not is_inside_tree():
 			return
 	_clear_landmarks([trees, small])
+	if Game.lite:
+		_go_light()
+
+## Phones: draw things later, and no shadow pass at all (karts keep a round one).
+func _go_light() -> void:
+	sun.shadow_enabled = false
+	for n: GeometryInstance3D in find_children("*", "GeometryInstance3D", true, false):
+		if n.visibility_range_end > 0.0:
+			n.visibility_range_end *= 0.6
 
 ## Trees must not grow through houses and hills.
 func _clear_landmarks(groups: Array) -> void:

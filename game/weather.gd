@@ -37,7 +37,7 @@ static func make(kind: String) -> Weather:
 	q.size = Vector2.ONE * k.size
 	q.material = m
 	w.mesh = q
-	w.amount = k.amount
+	w.amount = int(k.amount * (0.4 if Game.lite else 1.0))
 	w.lifetime = 1.9
 	w.preprocess = 1.9
 	w.emission_shape = EMISSION_SHAPE_BOX

@@ -58,12 +58,73 @@ func _ready() -> void:
 	touch = TouchPad.new()
 	touch.hud = self
 	_root.add_child(touch)
-	touch.visible = DisplayServer.is_touchscreen_available()
-	if touch.visible: # make room for the thumb buttons
-		var m: Control = _meter.get_parent()
-		m.offset_left -= 170
-		m.offset_right -= 170
+	Game.layout_changed.connect(_layout)
+	_layout()
 	_hud_visible(false)
+
+func _move(c: Control, ax: float, ay: float, at: Vector2, scale := 1.0) -> void:
+	var size := Vector2(c.offset_right - c.offset_left, c.offset_bottom - c.offset_top)
+	c.anchor_left = ax
+	c.anchor_right = ax
+	c.anchor_top = ay
+	c.anchor_bottom = ay
+	c.offset_left = at.x
+	c.offset_top = at.y
+	c.offset_right = at.x + size.x
+	c.offset_bottom = at.y + size.y
+	c.pivot_offset = Vector2(size.x * ax, size.y * ay)
+	c.scale = Vector2.ONE * scale
+	c.set_meta("rest", scale)
+
+## Moves things out of the way of thumbs, and fits them on an upright phone.
+func _layout() -> void:
+	var t := Game.touch
+	var up := Game.portrait
+	touch.visible = t and not race.over
+	var meter: Control = _meter.get_parent()
+	if not t:
+		_move(_place, 0, 1, Vector2(18, -178))
+		_move(_place_text, 0, 1, Vector2(18, -172))
+		_move(meter, 1, 1, Vector2(-420, -140), 0.8 if up else 1.0)
+		_move(_map, 1, 0, Vector2(-236, 16), 0.75 if up else 1.0)
+	else:
+		# the place moves up to the left edge, the bottom corners belong to the thumbs
+		_move(_place, 0, 0, Vector2(12, 190) if up else Vector2(12, 122), 0.62)
+		_move(_place_text, 0, 0, Vector2(12, 190) if up else Vector2(12, 122), 0.62)
+		_move(meter, 0.5, 0.0 if up else 1.0, Vector2(-200, 92) if up else Vector2(-215, -122), 0.62 if up else 0.72)
+		_move(_map, 1, 0, Vector2(-228, 8), 0.62 if up else 0.8)
+	_place.pivot_offset = Vector2(0, 0) if t else Vector2(115, 80)
+	_list.modulate.a = 0.0 if t else 1.0
+	_move(_slot, 0.5, 0, Vector2(-66, 8), 0.72 if t else 1.0)
+	_move(_shouts, 0.5, 0, Vector2(-400, 235 if up else (112 if t else 176)), 0.72 if t else 1.0)
+	_move(_bubble, 0, 0, Vector2(16, (300 if up else 226) if t else 142), 0.8 if t else 1.0)
+	_move(_card, 0.5, 1.0, Vector2(-400, -210), 0.62 if up else 1.0)
+	_place_scale = 0.62 if t else 1.0
+	if _results:
+		_fit_panel(_results.get_child(0))
+	if _pause:
+		_fit_panel(_pause.get_child(0).get_child(0))
+
+## Shrinks a panel until it fits on the screen.
+func _fit_panel(p: Control) -> void:
+	await get_tree().process_frame
+	if not is_instance_valid(p):
+		return
+	var room := _root.size - Vector2(24, 20)
+	var k := minf(1.0, minf(room.x / p.size.x, room.y / p.size.y))
+	p.pivot_offset = p.size * 0.5
+	p.scale = Vector2.ONE * k
+	if _results and p == _results.get_child(0):
+		if Game.portrait:
+			p.anchor_left = 0.5
+			p.anchor_right = 0.5
+			p.grow_horizontal = Control.GROW_DIRECTION_BOTH
+			p.offset_left = 0
+			p.offset_right = 0
+		else:
+			p.pivot_offset = Vector2(p.size.x, p.size.y * 0.5)
+
+var _place_scale := 1.0
 
 func _pin(c: Control, ax: float, ay: float, offset: Vector2, size: Vector2) -> Control:
 	c.anchor_left = ax
@@ -225,7 +286,7 @@ func _process(dt: float) -> void:
 		_place_was = p.place
 		_place.texture = load("res://crew_items/hud/place_%d.png" % p.place) if p.place <= 3 else null
 		_place_text.text = "" if p.place <= 3 else "%dth" % p.place
-		_pop(_place, 1.35)
+		_pop(_place, 1.35, _place_scale)
 	# item, spinning like a fruit machine while it is being chosen
 	if p.rolling > 0.0:
 		_roll -= slow
@@ -241,12 +302,12 @@ func _process(dt: float) -> void:
 			_pop(_slot, 1.3)
 			_roll = 0.0
 		_item.visible = p.item != ""
-	_hint.text = "" if p.item == "" or p.rolling > 0.0 else ("TAP ITEM" if touch.visible else "PRESS E")
+	_hint.text = "" if p.item == "" or p.rolling > 0.0 else ("" if Game.touch else "PRESS E")
 	_hint.modulate.a = 0.6 + 0.4 * sin(Time.get_ticks_msec() * 0.01)
 	_meter.value = 0.0625 + 0.875 * p.meter
 	var ready_now := p.meter >= 1.0
 	var beat := absf(sin(Time.get_ticks_msec() * 0.008))
-	_meter_text.text = ("%s!" % p.info.special.to_upper()) + ("" if touch.visible or not ready_now else "  [Q]")
+	_meter_text.text = ("%s!" % p.info.special.to_upper()) + ("" if Game.touch or not ready_now else "  [Q]")
 	_meter_text.modulate = UI.YELLOW if ready_now else Color(1, 1, 1, 0.75)
 	_meter.tint_progress = Color.WHITE.lerp(UI.YELLOW, beat) if ready_now else Color.WHITE
 	_portrait.scale = Vector2.ONE * (1.0 + (0.14 * beat if ready_now else 0.0))
@@ -277,9 +338,11 @@ func _process(dt: float) -> void:
 func nudge() -> void:
 	_pop(_slot, 1.25)
 
-func _pop(c: Control, size: float) -> void:
-	c.scale = Vector2.ONE * size
-	create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_property(c, "scale", Vector2.ONE, 0.35)
+func _pop(c: Control, size: float, rest := 0.0) -> void:
+	if rest == 0.0:
+		rest = c.get_meta("rest", 1.0)
+	c.scale = Vector2.ONE * size * rest
+	create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_property(c, "scale", Vector2.ONE * rest, 0.35)
 
 func _draw_map() -> void:
 	var size := _map.size
@@ -383,10 +446,11 @@ func stamp(picture: String) -> void:
 	var t := _fit(TextureRect.new(), "res://crew_items/hud/%s.png" % picture)
 	_pin(t, 0.5, 0.4, Vector2(-330, -130), Vector2(660, 260))
 	t.pivot_offset = Vector2(330, 130)
-	t.scale = Vector2.ONE * 1.9
+	var k := 0.72 if Game.portrait else 1.0
+	t.scale = Vector2.ONE * 1.9 * k
 	t.modulate.a = 0.0
 	var w := t.create_tween()
-	w.tween_property(t, "scale", Vector2.ONE, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	w.tween_property(t, "scale", Vector2.ONE * k, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	w.parallel().tween_property(t, "modulate:a", 1.0, 0.1)
 	w.tween_interval(0.45 if picture.begins_with("count") else 1.3)
 	w.tween_property(t, "modulate:a", 0.0, 0.2)
@@ -412,6 +476,7 @@ func pause() -> void:
 	if _pause:
 		resume()
 		return
+	touch.release()
 	get_tree().paused = true
 	_pause = _cover()
 	var p := UI.panel()
@@ -425,8 +490,10 @@ func pause() -> void:
 	v.add_child(go)
 	v.add_child(UI.button("Start again", func() -> void: Game.goto("res://game/race.tscn")))
 	v.add_child(UI.button("Quit to menu", func() -> void: Game.goto("res://game/menu.tscn"), Color("ff9aa5")))
-	v.add_child(UI.label("Drift: Space or Shift    Item: E    Special: Q\nIn the air, press drift for stunts\nLook back: R (hold it to throw balloons backwards)", 18, UI.INK, false))
+	if not Game.touch:
+		v.add_child(UI.label("Drift: Space or Shift    Item: E    Special: Q\nIn the air, press drift for stunts\nLook back: R (hold it to throw balloons backwards)", 18, UI.INK, false))
 	go.grab_focus()
+	_fit_panel(p)
 
 func resume() -> void:
 	if _pause:
@@ -495,6 +562,7 @@ func results(order: Array[Racer], best: float, record: bool) -> void:
 	if not cup:
 		v.add_child(UI.button("Race again", func() -> void: Game.goto("res://game/race.tscn")))
 	v.add_child(b)
+	_fit_panel(p)
 	# wait a moment: thumbs are still on the drift button
 	await get_tree().create_timer(0.9).timeout
 	b.grab_focus()

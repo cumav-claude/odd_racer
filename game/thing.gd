@@ -28,6 +28,8 @@ var height := 0.0
 var _arm: MeshInstance3D
 var _pivot: Node3D
 var _done: Array[Racer] = []
+var _nap := 0
+var _slept := 0.0
 var _served := {} ## racer -> when this box works for them again
 
 static func create(r: Race, what: String, at_s: float, at_lat: float, by: Racer = null, aim: Racer = null) -> Thing:
@@ -178,6 +180,18 @@ func _place() -> void:
 		body.rotation.y = atan2(f.x, f.z) + (PI if fly < 0.0 else 0.0)
 
 func tick(dt: float) -> void:
+	# things that stand still doze until somebody comes near
+	if _nap > 0:
+		_nap -= 1
+		_slept += dt
+		return
+	dt += _slept
+	_slept = 0.0
+	if fling == Vector3.ZERO and (SMASH.has(kind) or kind in ["item_box", "daisy_coin", "gold", "hoop", "puddle", "banana_peel"]):
+		var close := INF
+		for r in race.racers:
+			close = minf(close, absf(race.apart(r.s, s)))
+		_nap = clampi(int((close - 12.0) / 1.6), 0, 10)
 	age += dt
 	if fling != Vector3.ZERO:
 		fling.y -= 30.0 * dt

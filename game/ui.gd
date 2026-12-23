@@ -57,7 +57,7 @@ static func button(text: String, action: Callable, color := YELLOW, size := 30) 
 	f.border_color = Color.WHITE
 	f.set_expand_margin_all(6)
 	b.add_theme_stylebox_override("focus", f)
-	b.custom_minimum_size = Vector2(0, 58)
+	b.custom_minimum_size = Vector2(0, 66 if Game.touch else 58)
 	b.pressed.connect(func() -> void:
 		Sfx.play("confirm", 0.6)
 		action.call())

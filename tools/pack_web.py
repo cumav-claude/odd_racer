@@ -18,10 +18,10 @@ cfg = re.search(r"const GODOT_CONFIG = (\{.*?\});", src).group(1)
 sizes = sum(os.path.getsize(f"{P}/{n}") for l in parts.values() for n in l)
 html = '''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Odd Racer</title>
-<meta name="claude:search" content="Odd Racer is a playable 3D cartoon kart racing game made in Godot. Pick a selfie bird, a crying monkey or a boxing banana, drift, throw silly items and race five computer rivals on four tracks: a sock meadow, a burping volcano, an icy peak and a midnight carnival. Bright flat colours with thick ink outlines, in the style of a party kart racer.">
+<meta name="claude:search" content="Odd Racer is a playable 3D cartoon kart racing game made in Godot. Pick a selfie bird, a crying monkey or a boxing banana, drift, throw silly items and race five computer rivals with keyboard, gamepad or thumbs on a phone on four tracks: a sock meadow, a burping volcano, an icy peak and a midnight carnival. Bright flat colours with thick ink outlines, in the style of a party kart racer.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <style>
-html,body{margin:0;height:100%;background:#ffcf4d;overflow:hidden;touch-action:none;color:#2b1d45;font:700 20px/1.4 system-ui,sans-serif}
+html,body{margin:0;height:100%;background:#ffcf4d;overflow:hidden;position:fixed;inset:0;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;color:#2b1d45;font:700 20px/1.4 system-ui,sans-serif}
 canvas{display:block;outline:none}
 #load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;background:#ffcf4d;text-align:center;padding:24px}
 #load img{width:min(220px,45vmin)}
