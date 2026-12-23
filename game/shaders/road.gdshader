@@ -6,6 +6,9 @@ uniform vec3 kerb_a : source_color;
 uniform vec3 kerb_b : source_color;
 uniform vec3 fog : source_color;
 uniform float half_width = 11.0;
+uniform float cloud_shade = 0.0;
+varying vec3 wp;
+void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 const vec3 INK = vec3(0.045, 0.03, 0.07);
 void fragment() {
 	float x = abs(UV.x);
@@ -29,6 +32,9 @@ void fragment() {
 		vec2 q = floor(vec2(UV.x, UV.y) / 1.5);
 		c = mod(q.x + q.y, 2.0) < 0.5 ? vec3(1.0, 0.97, 0.9) : INK;
 	}
+	// cloud shadows slide over the land
+	float cs = sin(wp.x * 0.017 + TIME * 0.13 + sin(wp.z * 0.012 + TIME * 0.03) * 1.6) * sin(wp.z * 0.021 - TIME * 0.05 + sin(wp.x * 0.016) * 1.3);
+	c = mix(c, c * vec3(0.76, 0.74, 0.9), smoothstep(0.36, 0.42, cs) * cloud_shade);
 	c = mix(c, fog, smoothstep(230.0, 620.0, length(VERTEX)) * 0.85);
 	ALBEDO = c; ROUGHNESS = 1.0; SPECULAR = 0.0;
 }

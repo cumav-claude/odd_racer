@@ -5,6 +5,7 @@ uniform vec3 col_a : source_color;
 uniform vec3 col_b : source_color;
 uniform vec3 rock_a : source_color = vec3(0.55, 0.4, 0.7);
 uniform vec3 rock_b : source_color = vec3(0.45, 0.32, 0.62);
+uniform float cloud_shade = 0.0;
 uniform vec3 fog : source_color;
 varying vec3 wp;
 varying vec3 wn;
@@ -20,6 +21,9 @@ void fragment() {
 	float steep = normalize(wn).y;
 	c = mix(rock, c, smoothstep(0.73, 0.76, steep + n2 * 0.03));
 	c = mix(c, vec3(0.1, 0.06, 0.16), (1.0 - smoothstep(0.0, 0.012, abs(steep + n2 * 0.03 - 0.745))) * 0.6);
+	// cloud shadows slide over the land
+	float cs = sin(wp.x * 0.017 + TIME * 0.13 + sin(wp.z * 0.012 + TIME * 0.03) * 1.6) * sin(wp.z * 0.021 - TIME * 0.05 + sin(wp.x * 0.016) * 1.3);
+	c = mix(c, c * vec3(0.76, 0.74, 0.9), smoothstep(0.36, 0.42, cs) * cloud_shade);
 	c = mix(c, fog, smoothstep(230.0, 620.0, length(VERTEX)) * 0.85);
 	ALBEDO = c; ROUGHNESS = 1.0; SPECULAR = 0.0;
 }

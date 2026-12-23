@@ -30,6 +30,7 @@ var _order: Array[Racer] = []
 var _done_time := 0.0
 var _gas_held := 0.0
 var _bumps := {}
+var _cheering := false
 var _roll_wait := 1.0
 var _boom_wait := 3.0
 var _smash_times: Array[float] = []
@@ -425,6 +426,17 @@ func _collide() -> void:
 						shake(0.25)
 
 func _events(dt: float) -> void:
+	track.wildlife.tick(dt, racers)
+	if Engine.get_physics_frames() % 12 == 0:
+		# the crowd goes wild where you drive
+		var near := false
+		for st in track.stands:
+			var close := st.position.distance_to(player.position) < 48.0
+			near = near or close
+			(st.get_node("Model/AnimationPlayer") as AnimationPlayer).speed_scale = 2.6 if close else 1.0
+		if near and not _cheering:
+			Sfx.play("cheer", 0.35)
+		_cheering = near
 	if Game.mode == Game.Mode.TIME:
 		if not player.finished and Engine.get_physics_frames() % 4 == 0 and _trail.size() < 40000:
 			_trail.append_array([player.position.x, player.position.y, player.position.z, player.yaw])

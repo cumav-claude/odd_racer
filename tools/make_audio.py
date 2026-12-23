@@ -39,6 +39,7 @@ save("bump", mix((0, E(sweep(.25, 190, 60), .002, 16)), (0, .5*E(noise(.1, 200, 
 save("squish", E(sweep(.35, 420, 130, "tri", .4)*(1+.5*np.sin(2*np.pi*34*T(.35))), .01, 9))
 save("spin", E(sweep(1.0, 1300, 180, "tri", .7)*(1+.3*np.sin(2*np.pi*11*T(1))), .01, 2))
 save("throw", E(sweep(.35, 300, 1200, "sin", 1.6), .01, 6))
+save("flutter", noise(.9, 500, 3500)*np.maximum(0, np.sin(2*np.pi*15*T(.9)))**2*np.exp(-2.5*T(.9)))
 save("drop", E(sweep(.3, 700, 160, "sin", .6), .005, 9))
 save("shield", mix(*[(i*.05, E(sweep(.5, f, f*1.02), .01, 7)) for i, f in enumerate((523, 659, 784, 1047))]))
 save("cry", E(sweep(1.1, 620, 380, "tri")*(1+.7*np.sin(2*np.pi*7*T(1.1))), .03, 1.6))

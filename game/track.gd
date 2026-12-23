@@ -105,6 +105,8 @@ var lights: CrewProp
 var sun: DirectionalLight3D
 var environment: Environment
 var air: Weather
+var wildlife: Wildlife
+var stands: Array[Node3D] = []
 var _sun_node: Node3D
 
 var _grid_h: PackedFloat32Array = []
@@ -128,6 +130,8 @@ func _ready() -> void:
 	if stars > 0.0:
 		_make_halos()
 	_make_verge()
+	wildlife = Wildlife.make(self)
+	add_child(wildlife)
 	_make_scenery()
 
 # --- the line -----------------------------------------------------------------------------
@@ -393,7 +397,7 @@ func _make_terrain() -> void:
 	var ground := MeshInstance3D.new()
 	ground.name = "Ground"
 	ground.mesh = mesh
-	ground.material_override = _mat("ground", {"col_a": ground_a, "col_b": ground_b, "rock_a": rock_a, "rock_b": rock_b, "fog": sky_low})
+	ground.material_override = _mat("ground", {"col_a": ground_a, "col_b": ground_b, "rock_a": rock_a, "rock_b": rock_b, "fog": sky_low, "cloud_shade": 0.0 if stars > 0.0 else 1.0})
 	ground.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(ground)
 	# CrewScatter and CrewMeadow look for the ground with a ray, so it needs a collider
@@ -504,7 +508,7 @@ func _make_road() -> void:
 	var m := MeshInstance3D.new()
 	m.name = "RoadMesh"
 	m.mesh = st.commit()
-	m.material_override = _mat("road", {"road": road, "kerb_a": kerb_a, "kerb_b": kerb_b, "fog": sky_low, "half_width": half_width})
+	m.material_override = _mat("road", {"road": road, "kerb_a": kerb_a, "kerb_b": kerb_b, "fog": sky_low, "half_width": half_width, "cloud_shade": 0.0 if stars > 0.0 else 1.0})
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(m)
 
@@ -518,6 +522,7 @@ func _drop(path: String, s: float, lat: float, yaw_off := 0.0, sc := 1.0, up := 
 	n.scale = Vector3.ONE * sc
 	add_child(n)
 	if path.contains("grandstand"):
+		stands.append(n)
 		# lots of tiny people: no need for their shadows
 		for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -821,6 +826,13 @@ func _make_verge() -> void:
 	var painter := CrewMeadow.new()
 	var kinds := [painter._paint(CrewMeadow.GRASS), painter._paint(CrewMeadow.FLOWERS)]
 	painter.free()
+	for m: ArrayMesh in kinds:
+		for i in m.get_surface_count():
+			var old := m.surface_get_material(i)
+			var params := {"ink": not old is ShaderMaterial}
+			if old is ShaderMaterial:
+				params.tex = old.get_shader_parameter("tex")
+			m.surface_set_material(i, _mat("sway", params))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = title.hash()
 	var per_chunk := clampi(int(meadow_count * 0.03), 8, 70)
