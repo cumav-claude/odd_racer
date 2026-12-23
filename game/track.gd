@@ -22,6 +22,11 @@ extends Node3D
 @export var kerb_b := Color("fff6df")
 @export var sunlight := Color.WHITE
 @export var stars := 0.0
+@export var far_hills := Color("6f9fe0")
+## Where the rainbow stands: a direction on the ground. Zero = no rainbow.
+@export var rainbow := Vector2.ZERO
+## x, z = middle, y = size of a big wheel; the last number turns it.
+@export var big_wheel := Vector4.ZERO
 @export var ray_color := Color("fff3b8")
 @export_enum("none", "petals", "embers", "snow", "confetti") var weather := "none"
 ## Bloom around lava, neon and boosts. 0 = off. Bright snow and clouds do not like it.
@@ -108,6 +113,7 @@ var air: Weather
 var wildlife: Wildlife
 var stands: Array[Node3D] = []
 var _sun_node: Node3D
+var _wheel: Node3D
 
 var _grid_h: PackedFloat32Array = []
 var _near_any: PackedFloat32Array = []
@@ -124,6 +130,9 @@ func _ready() -> void:
 	_make_set_pieces()
 	_make_props()
 	_make_avenues()
+	_make_tear_falls()
+	if big_wheel != Vector4.ZERO:
+		_make_big_wheel()
 	for n: Node3D in $Landmarks.get_children():
 		if not n.name.begins_with("SleepySun"):
 			n.position.y += maxf(height_at(n.position.x, n.position.z), WATER if _in_lake(n.position) else -99.0)
@@ -311,6 +320,9 @@ func _make_terrain() -> void:
 	wsum.resize(n)
 	var hsum: PackedFloat32Array = []
 	hsum.resize(n)
+	var lid: PackedFloat32Array = [] ## land must stay below a bridge
+	lid.resize(n)
+	lid.fill(INF)
 	# every bit of road presses its height into the ground around it
 	for k in range(0, count, 3):
 		var p := pos[k]
@@ -331,6 +343,9 @@ func _make_terrain() -> void:
 				if d < _near_any[id]:
 					_near_any[id] = d
 				if bridge:
+					var across := dx * q.x + dz * q.z
+					if absf(dx * tan3[k].x + dz * tan3[k].z) < 7.0 and absf(across) < half_width + 6.0:
+						lid[id] = minf(lid[id], p.y + across * q.y - 1.2)
 					continue
 				var w := 1.0 / (d2 * d2 * d2 + 1.0)
 				wsum[id] += w
@@ -368,6 +383,7 @@ func _make_terrain() -> void:
 				roof[id] = 1
 			elif k >= 0 and in_canyon[k]:
 				h = maxf(h, lerpf(base - 0.35, base + 21.0 + bumpy * 13.0, smoothstep(edge - 1.0, edge + 8.0, d)) * (1.0 - smoothstep(38.0, REACH, d)))
+			h = minf(h, lid[id])
 			_grid_h[id] = h
 			verts[id] = Vector3(x, h, z)
 	var norms: PackedVector3Array = []
@@ -424,7 +440,12 @@ func _mat(shader: String, params: Dictionary) -> ShaderMaterial:
 	return m
 
 ## The beams stay behind the sun wherever you are.
-func _process(_dt: float) -> void:
+func _process(dt: float) -> void:
+	if _wheel:
+		_wheel.rotation.z += dt * 0.16
+		for g: Node3D in _wheel.get_children():
+			if g.name.begins_with("Cabin"):
+				g.rotation.z = -_wheel.rotation.z
 	var cam := get_viewport().get_camera_3d()
 	if cam and _sun_node:
 		(environment.sky.sky_material as ShaderMaterial).set_shader_parameter("sun_dir", (_sun_node.global_position - cam.global_position).normalized())
@@ -459,7 +480,7 @@ func _make_halos() -> void:
 
 func _make_sky() -> void:
 	var sky := Sky.new()
-	sky.sky_material = _mat("sky", {"top": sky_top, "low": sky_low, "cloud": cloud, "stars": stars, "sun_dir": _sun_dir(), "ray_color": ray_color})
+	sky.sky_material = _mat("sky", {"top": sky_top, "low": sky_low, "cloud": cloud, "stars": stars, "sun_dir": _sun_dir(), "ray_color": ray_color, "far_hills": far_hills, "hill_kind": cave_kind, "rainbow": rainbow.normalized()})
 	sky.radiance_size = Sky.RADIANCE_SIZE_32
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
@@ -716,6 +737,86 @@ func _make_set_pieces() -> void:
 				leg.height = top.y - foot
 				_mesh(leg, _toon(kerb_a if sd > 0 else kerb_b), Vector3(top.x, (top.y + foot) / 2, top.z))
 			s += 24.0
+
+## The two biggest criers get proper waterfalls.
+func _make_tear_falls() -> void:
+	for h: Node3D in $Landmarks.get_children():
+		if not h.name.begins_with("CryingHill"):
+			continue
+		var path := [Vector2(9.6, 13.4), Vector2(12.4, 13.0), Vector2(15.2, 9.0), Vector2(16.8, 3.5), Vector2(17.6, -3.0)]
+		for sd: float in [-1.0, 1.0]:
+			var st := SurfaceTool.new()
+			st.begin(Mesh.PRIMITIVE_TRIANGLES)
+			var run := 0.0
+			for i in path.size():
+				if i > 0:
+					run += path[i].distance_to(path[i - 1])
+				for x: float in [-1.0, -0.5, 0.5, 1.0]:
+					st.set_uv(Vector2(x * 0.5 + 0.5, run))
+					st.add_vertex(Vector3(sd * 6.3 + x * (1.5 + i * 0.35), path[i].y, path[i].x - absf(x) * 0.5))
+			for i in path.size() - 1:
+				for x in 3:
+					var a := i * 4 + x
+					for v: int in [a, a + 1, a + 4, a + 1, a + 5, a + 4]:
+						st.add_index(v)
+			_mesh(st.commit(), _mat("falls", {"col_a": water_a, "col_b": water_b}), Vector3.ZERO, h).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			for k in 5:
+				var foam := _mesh(_ball(1.0 + (k % 3) * 0.35), _toon(Color.WHITE, 0.12), Vector3(sd * 6.3 + (k - 2) * 1.5, -0.6 if k % 2 == 0 else -0.1, 17.6 + (k % 2) * 0.9), h)
+				foam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+func _make_big_wheel() -> void:
+	var r := big_wheel.y
+	var foot := maxf(height_at(big_wheel.x, big_wheel.z), WATER)
+	var n := Node3D.new()
+	n.position = Vector3(big_wheel.x, foot + r + 6.0, big_wheel.z)
+	n.rotation.y = big_wheel.w
+	add_child(n)
+	_wheel = Node3D.new()
+	n.add_child(_wheel)
+	var steel := _toon(Color("fff6df"), 0.18)
+	for z: float in [-1.8, 1.8]:
+		for ring: Array in [[r, 0.6, kerb_a], [r * 0.55, 0.4, kerb_b]]:
+			var t := TorusMesh.new()
+			t.outer_radius = ring[0]
+			t.inner_radius = ring[0] - ring[1] * 2.0
+			t.rings = 48
+			t.ring_segments = 6
+			_mesh(t, _toon(ring[2], 0.2), Vector3(0, 0, z), _wheel).rotation.x = PI / 2
+		for i in 5:
+			var bar := BoxMesh.new()
+			bar.size = Vector3(0.6, r * 2.0 - 1.0, 0.5)
+			_mesh(bar, steel, Vector3(0, 0, z), _wheel).rotation.z = i * PI / 5
+	var leg := CylinderMesh.new()
+	leg.top_radius = 0.9
+	leg.bottom_radius = 1.4
+	leg.height = r + 8.0
+	for x: float in [-1.0, 1.0]:
+		for z: float in [-3.4, 3.4]:
+			_mesh(leg, steel, Vector3(x * r * 0.24, -r * 0.5 - 2.5, z), n).rotation.z = x * 0.42
+	_mesh(_ball(2.6), _toon(Color("ffcf4d"), 0.25), Vector3.ZERO, n)
+	var colors := [Color("ff5a6e"), Color("ffcf4d"), Color("4fc3ff"), Color("7dff9a"), Color("ff8be6")]
+	var glow := _mat("halo", {"color": Color("ffe9b0")})
+	for i in 10:
+		var c := Node3D.new()
+		c.name = "Cabin%d" % i
+		var g := i * TAU / 10.0
+		c.position = Vector3(cos(g), sin(g), 0) * (r - 0.6)
+		_wheel.add_child(c)
+		var tub := CylinderMesh.new()
+		tub.top_radius = 2.4
+		tub.bottom_radius = 1.7
+		tub.height = 2.4
+		_mesh(tub, _toon(colors[i % 5], 0.2), Vector3(0, -3.4, 0), c)
+		var hat := SphereMesh.new()
+		hat.radius = 2.7
+		hat.height = 2.7
+		hat.is_hemisphere = true
+		_mesh(hat, _toon(colors[(i + 2) % 5], 0.2), Vector3(0, -0.6, 0), c)
+		_mesh(_ball(0.9), _toon(Color("fff6df"), 0.12), Vector3(0, -1.6, 0), c) # someone is in there
+		if stars > 0.0:
+			var q := QuadMesh.new()
+			q.size = Vector2(8, 8)
+			_mesh(q, glow, Vector3(0, 0.4, 0), c)
 
 func _over_road(p: Vector3, own: float) -> bool:
 	for i in range(0, count, 2):

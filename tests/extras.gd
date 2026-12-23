@@ -44,6 +44,14 @@ func _initialize() -> void:
 	for t in game.TRACKS.size():
 		game.golds = {}
 		var race = await open(game, t, game.Mode.TIME)
+		var covered: Array[int] = []
+		var tr = race.track
+		for k in range(0, int(tr.length), 2):
+			for lat in [-10.5, -5.0, 0.0, 5.0, 10.5]:
+				var p: Vector3 = tr.point(k, lat)
+				if not tr.flag(tr.in_cave, k - 7.0) and not tr.flag(tr.in_cave, k) and not tr.flag(tr.in_cave, k + 7.0) and tr.height_at(p.x, p.z) > p.y and tr.height_at(p.x, p.z) < p.y + 9.0:
+					covered.append(k)
+		check(covered.is_empty(), "%s: no land on the road %s" % [tr.title, covered.slice(0, 8)])
 		for i in race.track.golds.size():
 			var g: Vector3 = race.track.golds[i]
 			await run(race, g.x * race.track.length, g.z, 45.0, 75)
