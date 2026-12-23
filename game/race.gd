@@ -240,9 +240,12 @@ func _process(dt: float) -> void:
 func _go_easy() -> void:
 	var v := get_viewport()
 	if Game.slim >= 1:
+		track.environment.glow_enabled = false
 		v.msaa_3d = Viewport.MSAA_DISABLED
 		track.sun.directional_shadow_max_distance = 60.0
 	if Game.slim >= 2:
+		if track.air:
+			track.air.amount = track.air.amount / 2
 		v.scaling_3d_scale = 0.75
 	if Game.slim >= 3:
 		track.sun.shadow_enabled = false
@@ -272,6 +275,8 @@ func _physics_process(dt: float) -> void:
 	for t: Thing in things.duplicate():
 		t.tick(dt)
 	_camera(dt)
+	if track.air:
+		track.air.visible = not track.flag(track.in_cave, player.s) # no snow in the cave
 
 func _steer_player(dt: float) -> void:
 	var g := Input.get_action_strength("gas")

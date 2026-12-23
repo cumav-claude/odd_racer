@@ -143,7 +143,8 @@ for name, t in TRACKS.items():
     rng = lambda l: v2([(T(a), T(b)) for a, b in l])
     root += ["caves = "+rng(t["caves"]), "cave_kind = %d" % t["cave_kind"], "bridges = "+rng(t["bridges"]), "canyons = "+rng(t["canyons"]), "water_flow = %g" % t["flow"],
         "lakes = PackedVector3Array(%s)" % ", ".join("%g, %g, %g" % (x, r, z) for x, z, r in t["lakes"]), "punchers = "+v2([(T(a), b) for a, b in t["punch"]]), "roll_zone = Vector2(%g, %g)" % tuple(T(x) for x in t["roll"]), "roller = \"%s\"" % t.get("roller", "snow" if t["cave_kind"] == 2 else "onion"),
-        "pins = "+f1([T(x) for x in t["pins"]]), "golds = PackedVector3Array(%s)" % ", ".join("%g, %g, %g" % ((T(t["ramps"][1][0])+32/L, 4.2, t["ramps"][1][1]) if q == "hoop" else (T(q[0]), q[1], q[2])) for q in t["golds"]), "stars = %g" % t.get("stars", 0), "fireworks = %s" % str(t.get("fireworks", False)).lower(),
+        "pins = "+f1([T(x) for x in t["pins"]]), "golds = PackedVector3Array(%s)" % ", ".join("%g, %g, %g" % ((T(t["ramps"][1][0])+32/L, 4.2, t["ramps"][1][1]) if q == "hoop" else (T(q[0]), q[1], q[2])) for q in t["golds"]), "stars = %g" % t.get("stars", 0), "weather = \"%s\"" % ["petals", "embers", "snow", "confetti"][t["cave_kind"]], "glow = %g" % {1: 0.5, 3: 0.55}.get(t["cave_kind"], 0), "ray_color = "+col(["ffffff", "ffc27a", "ffffff", "ff8be6"][t["cave_kind"]]),
+        "fireworks = %s" % str(t.get("fireworks", False)).lower(),
         "views = Vector2(%g, %g)" % tuple(T(x) for x in t["views"]),
         "buntings = "+f1([T(x) for x in t["bunting"]]),
         "avenues = Array[Dictionary]([%s])" % ", ".join("{%s}" % ", ".join('"%s": %s' % (k, json.dumps(v)) for k, v in dict({"from": T(q["a"]), "to": T(q["b"])}, **{k: v for k, v in q.items() if k not in "ab"}).items()) for q in t["avenues"])]

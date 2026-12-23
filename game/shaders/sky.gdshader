@@ -4,10 +4,22 @@ uniform vec3 top : source_color;
 uniform vec3 low : source_color;
 uniform vec3 cloud : source_color;
 uniform float stars = 0.0;
+uniform vec3 sun_dir = vec3(0.0, 0.0, 0.0); // zero = no rays
+uniform vec3 ray_color : source_color = vec3(1.0, 0.95, 0.7);
 void sky() {
 	float h = clamp(EYEDIR.y, -0.1, 1.0);
 	float bands = floor(smoothstep(0.0, 0.75, h) * 7.0 + 0.5) / 7.0;
 	vec3 c = mix(low, top, bands);
+	if (length(sun_dir) > 0.5) {
+		// paper-cut sunbeams that turn slowly around the sleepy sun
+		vec3 side = normalize(cross(vec3(0.0, 1.0, 0.0), sun_dir));
+		vec3 over = cross(sun_dir, side);
+		vec2 q = vec2(dot(EYEDIR, side), dot(EYEDIR, over));
+		float away = acos(clamp(dot(EYEDIR, sun_dir), -1.0, 1.0));
+		float beam = sin(atan(q.y, q.x) * 9.0 + TIME * 0.12);
+		c = mix(c, ray_color, smoothstep(-0.02, 0.02, beam) * 0.38 * (1.0 - smoothstep(0.15, 1.15, away)));
+		c = mix(c, ray_color, 0.35 * (1.0 - smoothstep(0.26, 0.27, away)) + 0.25 * (1.0 - smoothstep(0.34, 0.35, away)));
+	}
 	float turn = atan(EYEDIR.x, EYEDIR.z) / 6.28318 + TIME * 0.0006;
 	for (int i = 0; i < 3; i++) {
 		// each layer: a ring of clouds, whole numbers around the horizon so there is no seam

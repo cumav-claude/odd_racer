@@ -22,6 +22,10 @@ extends Node3D
 @export var kerb_b := Color("fff6df")
 @export var sunlight := Color.WHITE
 @export var stars := 0.0
+@export var ray_color := Color("fff3b8")
+@export_enum("none", "petals", "embers", "snow", "confetti") var weather := "none"
+## Bloom around lava, neon and boosts. 0 = off. Bright snow and clouds do not like it.
+@export var glow := 0.0
 @export_group("Landscape")
 @export var hill_height := 10.0
 @export var meadow_count := 1500
@@ -99,6 +103,9 @@ var pads: Array[Node3D] = []
 var ramp_nodes: Array[Node3D] = []
 var lights: CrewProp
 var sun: DirectionalLight3D
+var environment: Environment
+var air: Weather
+var _sun_node: Node3D
 
 var _grid_h: PackedFloat32Array = []
 var _near_any: PackedFloat32Array = []
@@ -118,6 +125,8 @@ func _ready() -> void:
 	for n: Node3D in $Landmarks.get_children():
 		if not n.name.begins_with("SleepySun"):
 			n.position.y += maxf(height_at(n.position.x, n.position.z), WATER if _in_lake(n.position) else -99.0)
+	if stars > 0.0:
+		_make_halos()
 	_make_verge()
 	_make_scenery()
 
@@ -410,15 +419,60 @@ func _mat(shader: String, params: Dictionary) -> ShaderMaterial:
 		m.set_shader_parameter(k, params[k])
 	return m
 
+## The beams stay behind the sun wherever you are.
+func _process(_dt: float) -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam and _sun_node:
+		(environment.sky.sky_material as ShaderMaterial).set_shader_parameter("sun_dir", (_sun_node.global_position - cam.global_position).normalized())
+
+func _sun_dir() -> Vector3:
+	for n: Node3D in $Landmarks.get_children():
+		if n.name.begins_with("SleepySun"):
+			_sun_node = n
+			var mid := pos[0].lerp(pos[count / 2], 0.5)
+			return (n.position - mid).normalized()
+	return Vector3.ZERO
+
+## Soft light around lamps, drawn as one batch.
+func _make_halos() -> void:
+	var spots: PackedVector3Array = []
+	for n in get_children():
+		if n is CrewDecor and String(n.scene_file_path).contains("eye_lamp"):
+			spots.append(n.position + Vector3.UP * 5.6 * n.scale.y)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	var q := QuadMesh.new()
+	q.size = Vector2(9, 9)
+	mm.mesh = q
+	mm.instance_count = spots.size()
+	for i in spots.size():
+		mm.set_instance_transform(i, Transform3D(Basis(), spots[i]))
+	var n := MultiMeshInstance3D.new()
+	n.multimesh = mm
+	n.material_override = _mat("halo", {"color": Color("ffd98a")})
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(n)
+
 func _make_sky() -> void:
 	var sky := Sky.new()
-	sky.sky_material = _mat("sky", {"top": sky_top, "low": sky_low, "cloud": cloud, "stars": stars})
+	sky.sky_material = _mat("sky", {"top": sky_top, "low": sky_low, "cloud": cloud, "stars": stars, "sun_dir": _sun_dir(), "ray_color": ray_color})
 	sky.radiance_size = Sky.RADIANCE_SIZE_32
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_DISABLED
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+	if glow > 0.0:
+		env.glow_enabled = true
+		env.glow_intensity = glow
+		env.glow_strength = 1.1
+		env.glow_bloom = 0.0
+		env.glow_hdr_threshold = 0.82
+		env.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
+	environment = env
+	if weather != "none":
+		air = Weather.make(weather)
+		add_child(air)
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
